@@ -1,0 +1,375 @@
+syntax = "proto3";
+package cn.suredoc.sdk.device.protocol.protobuf.mioband;
+option java_outer_classname = "MioBandPB";
+
+// 错误码
+message ErrorCode_t {
+    uint32 ErrorCode = 1;
+}
+
+// 6.0.1 连接参数协商
+message ConnectNegotiationParm_t {
+    uint32 max_transimission_unit = 1; // MTU值
+}
+
+// 6.0.3 查询设备绑定状态
+message BindInfo_t {
+    bool isBond = 1; // 是否被绑定
+    uint32 timestamp = 2; // 绑定时间戳，单位秒，unix时间戳
+    string account = 3; // 绑定账号或使用账
+    bytes mac = 4; // 6个字节设备mac地址
+    bytes masterMac = 5; // 6个字节被绑手机mac地址
+}
+
+// 6.0.4 绑定设备请求
+message BindReq_t {
+    string account = 1; // 绑定账号或使用账号生成的唯一编码串，设备用与储存和对比
+    bytes masterMac = 2; // 6个字节手机mac地址
+}
+message BindReqAck_t {
+    uint32 BindReqAck = 1; // 0：正确处理, 1：未知错误, 2：拒接绑定：已被其他用户绑定, 3：充电中：拒绝绑定
+}
+
+// 6.0.5 绑定请求确认结果上报
+message BindConfirm_t {
+    uint32 bindConfirm = 1; // 0：无效值，1：允许绑定，2：拒绝绑定
+}
+
+// 6.0.6 app绑定结果同步
+message BindResult_t {
+    bool bindResult = 1; // 绑定结果，true成功，false失败
+    string errorMsg = 2; // 手机自定义错误消息，可选字段
+}
+
+// 6.0.7 解除绑定
+message UnbindReq_t {
+    string account = 1; // 绑定账号或使用账号生成的唯一编码串，设备用与储存和对比。手机发送为手机的账号,设备发送为设备被绑定账号
+}
+
+// 6.1.1 读取设备时间信息
+// 6.1.2 设置设备的时间
+message Time_t {
+    uint32 timestamp = 1;// GTM时间，单位秒
+    int32 timezone = 2;//时区，单位分钟
+    string timezoneCity = 3;//时区对应城市，默认发英文，如：beijing、shanghai、hongkong、newyork
+    uint32 timeFormat = 4;//时间显示格式，收到无效值不更新设置 0：无效,1：12小时制,2：24小时制
+    uint32 dateFormat = 5;// 日期显示格式，收到无效值不更新设置，0：无效,1：yyyy-m-d：2020-1-1,2：yyyy/m/d,3：d-m-yyyy,4：d/m/yyyy,5：yyyy年m月d日,6：m-d,7：m/d,8：d-mmm-yyyy：1-Jan-20,9：d-mmm
+}
+
+// 6.1.3 获取设备版本信息
+message Device_info_t {
+    uint32 device_type = 1;//设备类型
+    string device_hard_version = 2;//设备硬件版本号，传输内容为字符串“V1.0”
+    string device_soft_version = 3;//设备软件版本号，传输内容为字符串。“T001”
+    string device_sn = 4;//设备SN号，传输内容为字符串。“LSXXXXXXX”
+    string device_model = 5;//设备型号，传输内容为字符串
+    string device_name = 6;//设备名称，传输内容为字符串。ASCII码。
+    string sku = 7;//sku
+}
+
+// 6.1.3 获取设备版本信息
+message Device_info_t_bytes {
+    uint32 device_type = 1;//设备类型
+    bytes device_hard_version = 2;//设备硬件版本号，传输内容为字符串“V1.0”
+    bytes device_soft_version = 3;//设备软件版本号，传输内容为字符串。“T001”
+    bytes device_sn = 4;//设备SN号，传输内容为字符串。“LSXXXXXXX”
+    bytes device_model = 5;//设备型号，传输内容为字符串
+    bytes device_name = 6;//设备名称，传输内容为字符串。ASCII码。
+    bytes sku = 7;//sku
+}
+
+// 6.1.4 获取设备电池电量信息
+message Battery_info_t {
+    uint32 battery_percent = 1;//服务端电池电量百分比。取值范围[0,100]
+}
+
+// 6.1.16 设备事件上报
+message EventDisc_t {
+    uint32 EventID = 1; // 0：无效；1：入睡；2：醒来；3：开始运动，带运动ID参数；4：结束运动，带运动ID参数；5: 文件状态更新
+    uint32 EventTime = 2; // 事件真实触发时间，某些事件触发有一定延迟，必选参数
+    string EventParaStr = 3;//字符串参数，可选参数
+    uint32 EventParaUint = 4;//无符号参数，可选参数
+}
+
+// 6.2.1 获取心率相关配置
+message HrSwitch_t {
+    uint32 HrSwitch = 1;
+    uint32 HrInterval = 2;
+    uint32 HrDailyWarnEn = 3;
+    uint32 HrDailyWarnVal = 4;
+    uint32 HrSportWarnEn = 5;
+    uint32 HrSportWarnVal = 6;
+}
+
+// 6.2.7 获取用户信息
+// 6.2.8 设置用户信息
+message UserInfo_t {
+    uint32 Weight = 1;//体重，单位：千克
+    uint32 Height = 2;//身高，单位：厘米
+    uint32 Birthday = 3;//生日，四个字节中高2位表示年份，低2位分别表示月和日，即YYMD。如：2019年1月1日，为0x07 E3 01 01;2018年10月31日，为0x07 E2 0A 1F;
+    uint32 Age = 4;//年龄
+    uint32 Gender = 5;//性别，取值范围[1,0],1：男性,0：女性
+    string NickName = 6;//用户昵称
+}
+
+// 6.2.11 获取日常数据记录
+message RecordData_t {
+    uint32 DataType = 1;//数据类型,0:心率,1:血氧,2:睡眠,3:日常活动,4:日常活动及状态,5:静息心率(此时RecordType,只能0:近期记录,有效)
+    uint32 RecordType = 2;//记录类型,0:近期记录（与上一次上传间隔时间内的心率记录）,1:历史记录（有效时间内已上传的心率记录）,2.点测记录
+}
+
+// 6.2.12 获取睡眠报告
+// 6.2.13 上报睡眠报告
+//睡眠结果报告
+message SleepReport_t {
+    bool valid = 1;//睡眠报告数据是否有效，报告未生成时为false
+    uint32 fallSleep = 2;//入睡时间戳，0为无效值
+    uint32 sleepOut = 3;//醒来时间戳，0为无效值
+    uint32 REM = 4;//快速眼动睡眠持续，单位分钟，0为无效值，表示无法识别该阶段
+    uint32 lightSleep = 5;//浅睡持续时间，单位分钟
+    uint32 deepSleep = 6;//深睡持续时间，单位分钟
+    int32 sleepScore = 7;//睡眠得分，精度0.1分，-1表示无评分能力
+    uint32 sleepGrade = 8;//睡眠评级
+    uint32 fallSleepSpend = 9;//入睡用时，分钟
+    repeated ExceptionHr_t exceptionHrs = 10;//睡眠异常心率点
+    repeated Apnea_t hour_apneas = 11;//自然小时呼吸暂停次数统计结果
+    bytes sleepDetail = 12;//睡眠详情，从睡眠开始时间到结束时间段内，每分钟的睡眠状态 0清醒,1快速眼动2浅睡,3深睡
+}
+
+// 睡眠异常心率点
+message ExceptionHr_t {
+    uint32 timestamp = 1;//异常开始时间点，时间戳
+    uint32 duration = 2;//持续时间，单位秒
+}
+
+//自然小时呼吸暂停次数统计结果
+message Apnea_t {
+    uint32 hour = 1;//统计的自然小时段,23表示23:00:00~23:59:59,0  表示00:00:00~00:59:59,1  表示01:00:00~01:59:59,以此类推
+    uint32 times = 2;//该自然小时内出现的呼吸暂停次数
+}
+
+// 8.2.3睡眠详情文件格式
+//睡眠数据包
+message SleepData_t {
+    bytes SleepStatus = 1;//睡眠状态：0清醒,1快速眼动2浅睡,3深睡
+}
+
+message SleepDataPacket_t {
+    uint32 StartTime = 1;//起始时间戳
+    uint32 TimeInterval = 2;//数据时间间隔
+    SleepData_t SleepData = 3;//睡眠数据包
+}
+
+// 6.2.18 读取压力值
+message PressureStatusReq_t {
+    uint32 status = 1;//所处状态 0x01：睡前
+}
+
+message PressureStatus_t {
+    uint32 timestamp = 1;//时间戳，单位：秒，unix时间戳
+    uint32 pressure = 2;//压力值
+}
+// 压力报告
+message PressureStatusReport_t {
+    uint32 status = 1;//所处状态 0x01：睡前
+    repeated PressureStatus_t pressureList = 2;// 压力
+}
+
+// 6.3.7 获取当前日常活动数值
+// 8.2.5日常活动及状态详情文件格式
+message ActiveData_t {
+    uint32 Utc = 1;
+    uint32 Calorie = 2;
+    uint32 Step = 3;
+    uint32 Distance = 4;
+    uint32 ExerciseTime = 5;
+    uint32 HighStrengthDuration = 6;
+    uint32 MiddleStrengthDuration = 7;
+    bool StandState = 8;
+    bool WearState = 9;
+    uint32 EffectiveActivityTime = 10;
+}
+
+message ActiveDataPacket_t {
+    uint32 Interval = 1;
+    repeated ActiveData_t ActiveData = 2;
+}
+
+message TodayActiveTotalGet_t {
+    uint32 DayUtc = 1;//当前utc
+    uint32 DayCalorie = 2;//该日活动总消耗：单位：kcal；一天消耗最大阀值：9999；
+    uint32 DayStep = 3;//该日活动总步数：一天最大步数阀值：999999；
+    uint32 DayDistance = 4;//该日活动总距离：单位：m(米)
+    uint32 DayExercise = 5;//该日运动总时长：单位：分钟；一天最大运动时长阀值：1440 处于运动状态下累加
+    uint32 DayActivityCount = 6;//该日活动次数：单位：次 ,自然小时内某一分钟步数超100认为这一小时在活动
+    uint32 HighStrengthDuration = 7;//高强度活动时长：单位分钟，最大1440;最大心率：207-0.7*年龄;高强度：0.64~0.75最大心率;中强度：0.76~0.96最大心率;身体活动时长 = 等于中强度*1 高强度*2
+    uint32 MiddleStrengthDuration = 8;//中强度活动时长：单位分钟，最大1440;最大心率：207-0.7*年龄;高强度：0.64~0.75最大心率;中强度：0.76~0.96最大心率;身体活动时长 = 等于中强度*1 高强度*2
+    uint32 DayStandDetail = 9;//低24位表示0~23时的站立状态，1为站立0为非站立，bit0表示0时，日站立次数由该字段计算得出
+    uint32 WakeupHr = 10;//晨脉、静息心率，刚醒来时的心率
+    uint32 DayWearDetail = 11;//低24位表示0~23时的佩戴状态，1为佩戴0为未佩戴，bit0表示0时
+    uint32 WeekHighStrength = 12;//周高强度活动时长：单位分钟，最大1440*7
+    uint32 WeekMiddleStrength = 13;//周中强度活动时长：单位分钟，最大1440*7
+    HourActiveData_t HourActiveData = 14;//当前自然小时累计数据及状态,历史自然小时数据从文件中获取
+    uint32 DayExerciseTime = 15;//当日有效运动时间，单位：秒
+}
+
+message HourActiveData_t {
+    uint32 Calorie = 1;//统计时间段活动总消耗，单位：0.1kcal
+    uint32 Step = 2;//统计时间段活动总步数，单位：步 
+    uint32 Distance = 3;//统计时间段活动距离，单位：m(米)
+    uint32 ExerciseTime = 4;//统计时间段运动时长，单位：min
+    uint32 HighStrengthDuration = 5;//高强度活动时长：单位分钟;最大心率：207-0.7*年龄;高强度：0.64~0.75最大心率;中强度：0.76~0.96最大心率;身体活动时长 = 等于中强度*1 高强度*2
+    uint32 MiddleStrengthDuration = 6;//中强度活动时长：单位分钟;最大心率：207-0.7*年龄;高强度：0.64~0.75最大心率;中强度：0.76~0.96最大心率;身体活动时长 = 等于中强度*1 高强度*2
+    bool StandState = 7;//该小时站立状态
+    bool WearState = 8;//该小时佩戴状态
+}
+
+// 6.3.8 获取运动记录集合
+message SportDescription_t {
+    uint32 StartTime = 1;//请求数据的开始时间使用秒表示从起始时间1970年1月1日0时0分0秒到当前时间的秒数
+    uint32 EndTime = 2;//请求数据的结束时间使用秒表示从起始时间1970年1月1日0时0分0秒到当前时间的秒数
+    repeated string SportIds = 3;//运动记录的id列表，每个id代表一条运动记录的唯一标识，可通过改id获取这条运动记录的详情数据,运动记录id为string类型，长度32
+}
+
+// 6.3.9 获取运动记录文件
+message SportDetail_t {
+    string SportIds = 1;//请求的当前运动记录的Id，id为运动记录的唯一标示，string类型，长度32
+}
+
+// 6.3.10获取7天活动汇总
+// 8.2.6  7天活动历史汇总文件格式
+message History7DayData_t {
+    uint32 DayUtc = 1;//记录数据时某天的utc， 
+    uint32 DayCalorie = 2;//统计每天段活动总消耗，单位：0.1kcal
+    uint32 DayStep = 3;//统计每天段活动总步数，单位：步 
+    uint32 DayDistance = 4;//统计每天段活动距离，单位：m(米)
+    uint32 DayStandDetail = 5;//统计每天站立次数，单位：1~24
+    uint32 DayWakeupHr = 6;//统计每天起床时间点在00:00后的最近一段夜间睡眠中计算的晨脉数据
+    uint32 DayExerciseTime = 7;//统计每天有效运动时长汇总值，
+}
+
+// 6.8.1 获取设备文件列表
+message GetFileListReq_t {
+    uint32 fileType = 1;//获取文件类型，枚举值，详见8.7 文件类型定义;1：log文件;2：表盘文件;3：心率记录文件;4：血氧记录文件;5：睡眠记录文件;6:运动报告文件;7:日常活动;8:运动心率文件;12:七天活动历史汇总;13:静息心率;
+    repeated string fileList = 2;//请求log文件列表,文件需要带路径
+    uint32 errorCode = 3;//错误码，出现错误时设置
+}
+
+message GetFileListRsp_t {
+    uint32 fileType = 1;//文件类型，枚举值，详见8.7 文件类型定义;1：log文件;2：表盘文件;3：心率记录文件;4：血氧记录文件;5：睡眠记录文件;6:运动报告文件;7:日常活动;8:运动心率文件;12:七天活动历史汇总;13:静息心率;
+    repeated string fileList = 2;
+    uint32 errorCode = 3;
+}
+
+// 6.8.2 获取文件
+message GetFileRequest_t {
+    string filename = 1;//文件名（需带路径）最大长度64字节
+    uint32 fileType = 2;//文件类型，枚举值，详见8.7 文件类型定义;1：log文件;2：表盘文件;3：心率记录文件;4：血氧记录文件;5：睡眠记录文件;6:运动报告文件;7:日常活动;8:运动心率文件;12:七天活动历史汇总;13:静息心率;
+}
+
+// 6.8.3 文件发送通知
+message FileSendRequest_t {
+    uint32 taskId = 1;//任务id，用于标识改传输任务，多文件同时传输时可区分不同任务,发起方随机生成与当前进行中的任务不同的id.
+    uint32 fileType = 2;//文件类型，枚举值，详见8.7 文件类型定义;1：log文件;2：表盘文件;3：心率记录文件;4：血氧记录文件;5：睡眠记录文件;6:运动报告文件;7:日常活动;8:运动心率文件;12:七天活动历史汇总;13:静息心率;
+    string filename = 3;//文件名称，不带路径
+    uint32 fileSize = 6;//文件大小，单位：字节
+    bytes md5 = 7;//文件的md5校验值
+}
+
+message FileSendResponse {
+    uint32 taskId = 1;//任务id，用于标识改传输任务，多文件同时传输时可区分不同任务,发起方随机生成与当前进行中的任务不同的id.
+    uint32 errorCode = 2;//错误码
+    uint32 recievedSize = 3;//已接收长度，用于断点续传。该字段非0表示该文件上次传输中断时已完成的长度
+}
+
+// 6.8.4 文件块发送
+message FileChunkSendRequest {
+    uint32 taskId = 1;//任务id
+    uint32 index = 2;//文件块编号，从0开始递增
+    bytes content = 3;//文件块内容，块大小由发送方控制，最大不超过2048
+}
+message FileChunkSendResponse {
+    uint32 taskId = 1;//任务id
+    uint32 errorCode = 2;//错误码
+}
+
+// 6.8.5 文件发送结束
+message FileSendComplete_t {
+    uint32 taskId = 1;//任务id
+    uint32 errorCode = 2;//错误码
+}
+
+// 6.8.6 文件发送取消
+message FileSendCancel_t {
+    uint32 taskId = 1;//任务id
+    uint32 errorCode = 2;//错误码
+}
+
+// 8.2.1心率详情文件格式
+message HrData_t {
+    bytes HrValue = 1;//心率值
+    bytes Reliability = 2;//可信度
+    bytes Type = 3;//心率类型（0：日常心率，1：静息心率，2：运动心率）
+}
+//心率数据包
+message HrDataPacket_t {
+    uint32 StartTime = 1;//起始时间戳
+    uint32 TimeInterval = 2;//数据时间间隔
+    HrData_t HrData = 3;//心率数据包
+}
+
+// 8.2.2血氧详情文件格式
+message Spo2Data_t {
+    bytes Spo2Value1 = 1;//血氧值值1，独立的血氧值，或极值中的最大值
+    bytes Reliability1 = 2;//可信度1，独立的可信度值，或极值中的最大值的可信度
+    bytes Spo2Value2 = 3;//血氧值值2，无数据或极值中的最小值
+    bytes Reliability2 = 4;//可信度2，无数据极值中的最小值的可信度
+
+}
+//血氧数据包
+message Spo2DataPacket_t {
+    uint32 StartTime = 1;//起始时间戳
+    uint32 TimeInterval = 2;//数据时间间隔
+    Spo2Data_t Spo2Data = 3;//血氧数据包
+}
+
+// 8.2.4日常活动详情文件格式
+message DayActiveData_t {
+    uint32 DayUtc = 1;//记录数据时的utc
+    uint32 DayCalorie = 2;//分钟活动总消耗，单位：0.1kcal 
+    uint32 DayStep = 3;//该分钟活动总步数，单位：步 
+    uint32 DayDistance = 4;//该分钟活动距离，单位：m(米)
+}
+// 日常活动数据包
+message DayActiveDataPacket_t {
+    repeated DayActiveData_t DayActiveData = 1;//日常活动
+}
+
+// 8.3.2运动详情文件格式(SPOR)
+message DetailData_t {
+    uint32 Pace = 1;//配速，单位：秒/公里
+    uint32 Hr = 2;//心率，单位：bpm
+    uint32 Frequency = 3;//步频，单位：步/分钟
+    uint32 Step = 4;//步数，单位：步
+    uint32 Distance = 5;//距离，单位：米
+    uint32 Cal = 6;//卡路里，单位：0.1kcal
+    uint32 State = 7;//状态类型（1为暂停点，0为正常点）
+}
+
+message SportDetailPacket_t {
+    uint32 StartTime = 1;//起始时间戳
+    uint32 TimeInterval = 2;//数据时间间隔
+    repeated DetailData_t SportDetailData = 3;//运动详情数据包
+}
+
+// 8.3.3 GPS轨迹文件格式(GPSD)
+message DetailGps_t {
+    uint32 utc = 1;
+    uint32 longitude = 2;
+    uint32 latitude = 3;
+    uint32 state = 4;
+}
+
+message GpsDetailPacket_t {
+    repeated DetailGps_t GpsDetailData = 1;
+}

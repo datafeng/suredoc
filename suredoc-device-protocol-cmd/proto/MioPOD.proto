@@ -1,0 +1,355 @@
+syntax = "proto3";
+package cn.suredoc.sdk.device.protocol.protobuf.miopod;
+option java_outer_classname = "MioPODPB";
+//修订记录
+//2019-02-23：经双方讨论后根据Word文档整理的初稿。
+//2019-02-25：完善了设备配对，添加同步信息中的目标值设置，用户信息中身高和体重改成float型。
+//2019-04-09: 新增Object87和Object89，分别用于同步记录数据的进度指示和震动提醒设置。
+//2019-04-13: 枚举Request增加DISCONNECT，修改ZoneSel定义以方便app端的设置。
+//2019-04-15: 将ZoneInfo改成zone_value形式，同时WorkoutStatistic中增加zone_value字段。
+//2019-05-09: 在SynInfo中增加resting_hr字段，用于计算intensity minutes。
+//2019-07-02: RealTimeData中增加workout_time字段；WorkoutStatistic中增加vo2_max等字段；
+//            RecordInfo进行了裁剪(去掉run_cadence)和整合，支持暂停数据的存储。
+//2019-07-03: 将RecordInfo中heart_rate字段由repeated uint32类型改成bytes，以缩短编码长度；
+//            将aerobic_te_value/anaerobic_te_value改成aerobic_te_raw/anaerobic_te_raw。
+//2019-07-18: RealTimeData中增加workout_calorie字段；SynInfo中增加im_method字段；
+//            新增TrainingLoad结构，DayStatistic增加training_load字段，WorkoutStatistic中tlt改成training_load;
+//2019-08-28: 在凡是有utc的数据结构中均添加时区time_zone字段。
+//2019-09-20: 新增StatusBitsMask枚举; RealTimeData中增加valid_workout_time和system_status_bits字段。
+//2019-11-05: 在RealTimeData中增加TrainingEffect相关字段。
+//2020-08-10: 在SynInfo中增加有效运动时长workout_threshold的设置。
+//            新增用于设置随机数的交互对象(ObjectId=91/92)。
+
+
+
+//================================Object ID = 80===============================
+//描述：设备配对和验证
+//      广播名称 "mioPOD XXXXX"可见，其中"XXXXX"为设备序列号后5位。
+//行为：app:get(parameter = MasterReq) / device:response(object80 = SlaverRsp) 
+
+
+//请求枚举
+enum Request {
+	PAIR                     = 0;		//请求配对
+	IDENTIFICATION           = 1;		//请求验证
+	DISCONNECT               = 2;		//请求断开
+}
+
+//状态枚举
+enum Status {
+	OK                       = 0;		//成功
+	NG                       = 1;		//失败
+}
+
+//主机请求
+message MasterReq {
+  Request  request           = 1;		//请求
+  string  rand_m             = 2;		//6位随机码M
+}
+
+//从机响应
+message SlaverRsp {
+  Status  status             = 1;		//状态
+  string  rand_s             = 2;		//6位随机码S
+}
+
+
+
+//================================Object ID = 81===============================
+//
+//系统状态位掩模枚举
+enum StatusBitsMask {
+	STATUS_BITS_MASK_NONE     = 0;      //The first enum value must be zero in proto3.
+	STATUS_BITS_MASK_PAUSED   = 1;      //bit0 (2^0), 是否处于暂停状态(0:否, 1:是, 下同)
+	STATUS_BITS_MASK_RESERVED = 2;      //bit1 (2^1), 保留
+	STATUS_BITS_MASK_CHARGING = 4;      //bit2 (2^2), 是否处于充电状态
+	STATUS_BITS_MASK_WROKOUT  = 8;      //bit3 (2^3), 是否处于workout状态
+	STATUS_BITS_MASK_RESTING  = 16;     //bit4 (2^4), 是否处于静息心率测量状态
+										//bit5 ~ bit31, 预留(0)
+}
+
+//描述：实时数据结构-workout模式下
+//行为：device:push(object81 = RealTimeData) (连接成功时或数据变化时PUSH)
+
+message RealTimeData {
+  uint32  battery_percent    = 1;		//当前电量百分比，单位%
+  uint32  total_steps        = 2;		//当天总步数
+  uint32  total_calorie      = 3;		//当天总卡路里
+  uint32  heart_rate         = 4;		//当前心率：次/分
+  uint32  run_cadence        = 5;		//当前步频：次/分
+  uint32  workout_time       = 6;		//当前workout时长：秒，相对于起始时间的差值，包括暂停时间
+  uint32  workout_calorie    = 7;       //当前workout卡路里
+  uint32  valid_workout_time = 8;       //当前有效workout时长：秒，相对于起始时间的差值，不包括暂停时间
+  uint32  system_status_bits = 9;       //当前系统状态标识位，如bit0表示是否暂停，参考StatusBitsMask枚举
+  
+  uint32  aerobic_te_raw     = 10;		//有氧训练效果原始值，0~50，如36表示3.6
+  uint32  anerobic_te_raw    = 11;      //无氧训练效果原始值，0~50，如36表示3.6
+  TrainingEffect aerobic_te  = 12;      //有氧训练效果，参见TrainingEffect
+  TrainingEffect anaerobic_te= 13;      //无氧训练效果，参见TrainingEffect
+}
+
+
+//================================Object ID = 82===============================
+//描述：实时数据结构-resting模式下
+//行为：device:push(object82 = RestingData) (连接成功时或数据变化时PUSH)
+
+message RestingData {
+  uint32  resting_hr         = 1;		//静息心率：次/分
+}
+
+
+//================================Object ID = 83===============================
+//描述：静息心率记录
+//行为：device:push(object83 = RHRRecord)
+
+//测量结果
+message RHRResult {
+  uint32  index              = 1;		//索引，表示是第几次测量
+  fixed32 time_utc           = 2;		//时间戳，采用UTC方式，相对于1970.1.1 0:0:0的总秒数(下同)
+  uint32  resting_hr         = 3;		//静息心率
+  sint32 time_zone           = 4;       //时区，单位：分钟，取值范围: [-7*24*60, 7*24*60] (个别地区/国家会超过12小时)，下同
+}
+
+//静息心率记录
+message RHRRecord {
+  repeated RHRResult result  = 1;		//单次测量结果
+}
+
+
+//================================Object ID = 84===============================
+//
+//训练负荷
+message TrainingLoad {
+  uint32 wtl_sum             = 1;       //Weekly training load sum.
+  uint32 wtl_sum_optimal_min = 2;       //Minimum value for the optimal weekly training load sum.
+  uint32 wtl_sum_optimal_max = 3;       //Maximum value for the optimal weekly training load sum.
+  uint32 wtl_sum_overreaching= 4;       //Minimum value for the overreaching weekly training load sum.
+}
+
+//描述：每天运动数据统计
+//行为：device:push(object84 = DayStatistic)
+
+message DayStatistic {
+  fixed32 time_utc           = 1;		//时间戳
+  uint32  total_steps        = 2;		//当天总步数
+  uint32  total_calorie      = 3;		//当天总卡路里
+  TrainingLoad training_load = 4;       //训练负荷
+  sint32 time_zone           = 5;       //时区，单位：分钟
+}
+
+
+
+
+//================================Object ID = 85===============================
+//
+//训练效果枚举 (根据训练效果原始值划分等级)
+enum TrainingEffect {
+	TE_NO_EFFECT             = 0;       //[0.0, 0.9]
+    TE_MINOR_EFFECT          = 1;       //[1.0, 1.9]
+    TE_MAINTAINING           = 2;       //[2.0, 2.9]
+    TE_IMPROVING             = 3;       //[3.0, 3.9]
+	TE_HIGHLY_IMPROVING      = 4;       //[4.0, 4.9]
+	TE_OVERLOADING           = 5;       //[5.0]
+}
+
+
+//描述：单次运动数据统计
+//行为：device:push (object85 = WorkoutStatistic)
+
+message WorkoutStatistic {
+  uint32  index              = 1;		//索引，表示是第几次运动
+  fixed32 begin_time_utc     = 2;		//起始时间
+  fixed32 end_time_utc       = 3;		//结束时间, 当次运动总时间 = 结束时间 - 起始时间
+  uint32  total_steps        = 4;		//总步数
+  uint32  total_calorie      = 5;		//总卡路里
+  
+  uint32  average_hr         = 6;		//平均心率
+  uint32  max_hr             = 7;		//当次运动的最大心率
+  uint32  intensity_minutes  = 8;		//当次运动的强度时间 
+  
+  repeated uint32 zone_value = 9;		//Zone区间值，4值时代表3区间，6值时代表5区间，其中zone_value[0]=min
+  
+  uint32  valid_workout_time = 10;		//有效workout时间：秒，不包括暂停时间
+  uint32  average_run_cadence= 11;		//平均步频：次/分
+  uint32  vo2_max            = 12;		//最大摄氧量，单位0.1ml/(kg*min)，如653表示65.3ml/(kg*min)
+  uint32  aerobic_te_raw     = 13;		//有氧训练效果原始值，0~50，如36表示3.6
+  uint32  anerobic_te_raw    = 14;      //无氧训练效果原始值，0~50，如36表示3.6
+  TrainingEffect aerobic_te  = 15;      //有氧训练效果，参见TrainingEffect
+  TrainingEffect anaerobic_te= 16;      //无氧训练效果，参见TrainingEffect
+  TrainingLoad training_load = 17;      //训练负荷
+  uint32 recovery_time       = 18;      //训练恢复时间：分
+  sint32 time_zone           = 19;      //时区，单位：分钟
+}
+
+
+
+
+
+//================================Object ID = 86===============================
+//描述：运动记录信息结构
+//行为：device:push (当deveice上传统计数据完成后，随后将当次运动的记录数据push给app)
+
+message RecordInfo {
+  uint32  index              = 1;		//索引，表示是第几次运动
+  fixed32 time_utc           = 2;		//时间戳
+  uint32  time_step          = 3;		//时间步长，如2秒记录一次数据，那么步长=2，单位秒
+  sint32  items              = 4;		//数据的条数(取绝对值)
+                                        //当items = 0时，保留
+										//当items > 0时，表示是正常workout的数据
+                                        //当items < 0时，表示是暂停期间的数据
+  bytes heart_rate           = 5;		//心率
+  sint32 time_zone           = 6;       //时区，单位：分钟
+}
+
+
+
+//================================Object ID = 87===============================
+//描述：同步记录进度指示
+//      当启动同步时，progress=0，record_total=记录总条数
+//      当结束同步时，progress=100
+//      记录总条数 = 83/84/85/86的push总包数。
+//行为：device:push (当app连接上device，经过验证和下载同步信息后，设备开启同步记录流程)
+
+message SynRecordProgress {
+	uint32 progress          = 1;		//同步进度指示，取值0~100。
+	uint32 record_count      = 2;
+	uint32 record_total      = 3;
+}
+
+
+
+//================================Object ID = 88===============================
+//
+//性别枚举
+enum Gender {
+	FEMALE                   = 0;
+	MALE                     = 1;
+}
+
+
+//用户信息
+message UserInfo {
+  Gender gender              = 1;		//性别
+  uint32 age                 = 2;		//年龄
+  float  height              = 3;		//身高，单位cm
+  float  weight              = 4;		//体重，单位kg
+}
+
+
+//3区间信息 - 4值构成3个区间: 
+//[value_1, value_2) / [value_2, value_3) / [value_3, value_4]
+
+//5区间信息 - 6值构成5个区间：
+//[value_1, value_2) / [value_2, value_3) / [value_3, value_4) / [value_4, value_5) / [value_5, value_6]
+
+
+//目标值提醒
+message TargetInfo {
+  uint32 day_calorie         = 1;		//当天卡路里目标值
+  uint32 workout_calorie     = 2;		//当次运动的卡路里目标值
+  uint32 intensity_minutes   = 3;		//中高强度运动时间
+}
+
+
+//intensity minutes 计算方法
+enum IMMethod {
+
+	IM_METHOD_HR_RESERVE     = 0;       //采用存储心率计算，即最大心率值和静息心率值
+	IM_METHOD_MAX_HR         = 1;       //采用最大心率值计算
+}
+
+
+
+//描述：同步信息结构
+//行为：app:post(object88 = SynInfo) / device:receive
+
+message SynInfo {
+  fixed32 utc                = 1;		//时间
+  uint32 warning_hr          = 2;		//预警心率 (超过该心率值时警示用户)
+  uint32 resting_hr          = 3;		//静息心率 (用于计算intensity minutes)
+  UserInfo user              = 4;		//用户信息    
+  TargetInfo target          = 5;		//目标值提醒
+  
+  repeated uint32 zone_value = 6;       //Zone区间值，4值时代表3区间，6值时代表5区间，其中zone_value[0]=min
+  IMMethod im_method         = 7;       //intensity minutes 计算方法
+  sint32 time_zone           = 8;       //时区，单位：分钟
+  uint32 workout_threshold   = 9;       //有效运动的时长阈值，当运动时长(不包括暂停时间)超过该设置时，才认为有效且记录，单位: 分钟。
+}
+
+
+
+//================================Object ID = 89===============================
+//描述：震动提醒设置(使能/禁能)
+//      最大心率预警震动不可调。
+//行为：app:post (object89 = ShakeSetting)
+
+message ShakeSetting {  
+  bool  b_day_calorie       = 1;		//当天卡路里目标值达到震动提醒 (true=enable, false=disable, 下同)
+  bool  b_workout_calorie   = 2;		//当次运动的卡路里目标值达到震动提醒
+  bool  b_intensity_minutes = 3;		//
+  bool  b_zone_3            = 4;		//进入和离开心率目标区间(3区间)震动提醒
+}
+
+
+
+//================================Object ID = 90===============================
+//
+//OTA升级方式
+enum OTAType {
+	CHIP_VENDOR              = 0;		//芯片厂商提供的升级方式
+	DEVICE_VENDOR            = 1;		//设备厂商自定的升级方式
+}
+
+
+//描述：设备信息结构
+//行为：app:get(no parameter) / device:response(object90 = DeviceInfo)
+
+message DeviceInfo {
+  OTAType ota_type           = 1;		//OTA升级方式
+  string hardware_version    = 2;		//硬件版本
+  string software_version    = 3;		//软件版本
+  string serial_number       = 4;		//产品序列号
+}
+
+
+
+//================================Object ID = 91===============================
+//描述：设置用于加密的16位随机数
+//行为：app:post(object91 = RandomNumber)
+
+//随机数类型枚举
+enum RandomType {
+	RANDOM_TYPE_A            = 0;		//Random A
+	RANDOM_TYPE_B            = 1;		//Random B
+	RANDOM_TYPE_C            = 2;		//Random C
+}
+
+//随机数
+message RandomNumber {  
+  RandomType type            = 1;		//随机数类型
+  bytes random               = 2;		//128-bits random number
+}
+
+//================================Object ID = 92===============================
+//描述：响应随机数设置的状态
+//行为：device: push(object92 = RandomStatus) 
+
+//状态
+message RandomStatus {
+  RandomType type            = 1;		//随机数类型
+  Status status              = 2;		//状态，OK/NG
+  bytes reserved             = 3;		//保留
+}
+
+
+
+//================================Object ID = NONE===============================
+//描述：算法 (乐心提供)
+//      Intensity minutes
+//      卡路里
+//      静息心率
+//行为：device: internal processing
+
+
+//================================Object ID = NONE===============================
+//描述：睡眠 (乐心提供算法，下一版本实现)

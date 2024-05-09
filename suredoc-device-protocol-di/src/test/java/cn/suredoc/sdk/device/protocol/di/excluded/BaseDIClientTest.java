@@ -1,0 +1,13 @@
+package cn.suredoc.sdk.device.protocol.di.excluded;
+
+import cn.suredoc.sdk.device.protocol.di.ACService;
+
+public class BaseDIClientTest extends ACService {
+	// 网关MAC地址：示例：CC1BE0E318B0
+	protected String gatewayMac = System.getProperty("gatewayMac");
+	// Mio手环MAC，示例：C32905020621
+	protected String miobandMac = System.getProperty("miobandMac");
+	// MioPOD心率带MAC，示例：FE758196D608
+	protected String miopodMac = System.getProperty("miopodMac");
+
+}

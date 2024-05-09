@@ -1,0 +1,28 @@
+image: maven:3.8.6-eclipse-temurin-8
+
+cache:
+  paths:
+    - .m2/repository
+
+before_script:
+  - echo ${MAVEN_SETTINGS} > $HOME/.m2/settings.xml
+
+stages:
+  - test
+  - deploy
+
+test:
+  stage: test
+  tags: [maven]
+  script:
+    - 'mvn $MAVEN_CLI_OPTS clean test'
+
+deploy:
+  stage: deploy
+  tags: [maven]
+  script:
+    - 'mvn $MAVEN_CLI_OPTS clean deploy -DskipTests=true'
+  except:
+    variables:
+      - $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      

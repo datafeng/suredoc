@@ -5,9 +5,10 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>cn.suredoc.sdk</groupId>
 	<artifactId>suredoc-device-protocol-sdk-parent</artifactId>
-	<version>2.0</version>
+	<version>${revision}</version>
 	<packaging>pom</packaging>
 	<properties>
+		<revision>2.0</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
@@ -219,6 +220,31 @@
 						<exclude>cn.suredoc.**.excluded.**.*Test</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>flatten-maven-plugin</artifactId>
+				<version>1.6.0</version>
+				<configuration>
+					<updatePomFile>true</updatePomFile>
+					<flattenMode>resolveCiFriendliesOnly</flattenMode>
+				</configuration>
+				<executions>
+					<execution>
+						<id>flatten</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>flatten</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>flatten.clean</id>
+						<phase>clean</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

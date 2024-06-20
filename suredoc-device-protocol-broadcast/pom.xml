@@ -15,5 +15,9 @@
 			<groupId>cn.suredoc.sdk</groupId>
 			<artifactId>suredoc-device-protocol-base</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>cn.suredoc.sdk</groupId>
+			<artifactId>suredoc-device-protocol-cmd</artifactId>
+		</dependency>
 	</dependencies>
 </project>

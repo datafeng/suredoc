@@ -90,7 +90,7 @@ class DeviceProtocolDecoder {
 			ArrayUtils.reverse(macArr);
 			String mac = toHex(macArr).toUpperCase();
 			result.setMac(mac);
-			// 模式 0：倒计时跳模式，1：倒计数跳模式，2：自由跳模式，3：累计数模式
+			// 模式 0：倒计时跳模式，1：倒计数跳模式，2：自由跳模式，3：团队测试模式
 			short mode = cmdByteBuf.readUnsignedByte();
 			result.setMode(mode);
 			switch (protocol) {
@@ -167,7 +167,7 @@ class DeviceProtocolDecoder {
 			// 倒计数跳：设置倒计次次数
 			result.setNumsSetting(setting);
 		}
-		// 开始跳绳时间戳 单位：秒；跳绳中为0，跳绳结束不为0，累计数模式时为当前时间
+		// 开始跳绳时间戳 单位：秒；跳绳中为0，跳绳结束不为0，团队测试模式时为当前时间
 		long beginTime = cmdByteBuf.readUnsignedIntLE();
 		result.setBeginTime(beginTime);
 

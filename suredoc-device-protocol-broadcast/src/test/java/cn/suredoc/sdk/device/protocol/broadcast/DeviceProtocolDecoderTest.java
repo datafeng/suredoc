@@ -1,23 +1,53 @@
 package cn.suredoc.sdk.device.protocol.broadcast;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 
+import cn.hutool.core.util.RandomUtil;
 import cn.suredoc.sdk.device.protocol.broadcast.dto.RopeRecordDto;
+import cn.suredoc.sdk.device.protocol.cmd.RopeCmd;
+import cn.suredoc.sdk.device.protocol.dto.RopeRecordA2Dto;
 
 public class DeviceProtocolDecoderTest {
 
 	@Test
 	public void decodeRopeDataA2() {
-		String data = "1EFFFCA243820200A0FC03F413000006000300000000000000000000000000";
+		String mac = "AABBCCDDEEFF";
+		// 生成跳绳数据
+		RopeRecordA2Dto dto = new RopeRecordA2Dto();
+		dto.setMac(mac);// 设备MAC地址
+		// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：团队测试
+		dto.setMode(3);
+		// 跳绳次数
+		Integer nums = RandomUtil.randomInt(100, 130);
+		dto.setNums(nums);
+		// 跳绳状态
+		dto.setStatus(0x03);
+		dto.setTime(System.currentTimeMillis() / 1000);
+		// 历史每秒跳绳个数
+		dto.setHistoryNums(Arrays.asList(1, 2, 2, 1, 0, 1, 2, 2, 3, 1, 2, 1, 2, 2, 1, 0, 1, 2, 2, 3));
+		// 历史每秒绊绳个数
+		dto.setHistoryTripWireNums(
+				Arrays.asList(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0));
+		System.out.println(JSONObject.toJSONString(dto));
+		String data = RopeCmd.generateRopeRecordA2Cmd(dto);
+		System.out.println(data);
+
 		RopeRecordDto result = DeviceProtocolDecoder.decodeRopeData(data);
 		System.out.println(JSON.toJSONString(result));
 		System.out.println(JSON.toJSONString(result.getHistoryNums().size()));
 		System.out.println(JSON.toJSONString(result.getHistoryTripWireNums().size()));
+		assertEquals(result.getNums(), nums);
+		assertEquals(result.getMac(), mac);
+		assertEquals(result.getBeginTime(), dto.getTime());
 	}
 
 	@Test

@@ -318,8 +318,8 @@ public class DeviceProtocolUtils {
 			if (ropeData == null) {
 				continue;
 			}
-			// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：累计数
-			// 广播只处理倒计时跳与累计数
+			// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：团队测试模式
+			// 广播只处理倒计时跳与团队测试模式
 			if (ropeData.getMode() != 0 && ropeData.getMode() != 3) {
 				continue;
 			}

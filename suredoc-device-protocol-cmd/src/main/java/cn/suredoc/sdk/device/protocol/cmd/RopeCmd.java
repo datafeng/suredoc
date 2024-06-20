@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.zip.ZipFile;
 
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.alibaba.fastjson.JSONObject;
@@ -17,6 +18,7 @@ import cn.hutool.core.util.HexUtil;
 import cn.hutool.core.util.ZipUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.ByteBufUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
+import cn.suredoc.sdk.device.protocol.dto.RopeRecordA2Dto;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
 import lombok.Getter;
@@ -121,6 +123,67 @@ public class RopeCmd {
 		} finally {
 			ByteBufUtils.release(cmdByteBuf);
 			ByteBufUtils.release(byteBuf);
+		}
+	}
+
+	/**
+	 * 生成跳绳数据-A2版本
+	 * 
+	 * @param record
+	 * @return
+	 */
+	public static String generateRopeRecordA2Cmd(RopeRecordA2Dto record) {
+		ByteBuf cmdByteBuf = null;
+		try {
+			cmdByteBuf = ByteBufUtils.getDefaultByteBuf();
+			// FF+后面的数据总长
+			cmdByteBuf.writeByte(30);
+			// 表示厂商数据
+			cmdByteBuf.writeByte(Integer.valueOf("FF", 16));
+			Integer length = Integer.valueOf("FC", 16);
+			// 数据包头 （Uint8）
+			cmdByteBuf.writeByte(length);
+			// 协议版本 (Uint8)
+			cmdByteBuf.writeByte(Integer.valueOf("A2", 16));
+			byte[] macArray = HexUtils.toByteArray(record.getMac());
+			// MAC地址 6字节 小端，反转字节序
+			ArrayUtils.reverse(macArray);
+			cmdByteBuf.writeBytes(macArray);
+			// 模式 （Uint8）
+			cmdByteBuf.writeByte(record.getMode());
+			// 设备时间戳(Uint32, 秒）小端
+			cmdByteBuf.writeIntLE(Long.valueOf(record.getTime()).intValue());
+			// 跳绳总次数 (Uint16)小端
+			cmdByteBuf.writeShortLE(record.getNums());
+			// 设备状态 烧码后，未开始跳绳该字段值 为0x01，跳绳中为0x03，跳绳结束为0x05。
+			cmdByteBuf.writeByte(record.getStatus());
+			// 历史每秒跳绳个数
+			List<Integer> historyNums = record.getHistoryNums();
+			if (historyNums != null) {
+				for (int i = 0; i < historyNums.size(); i += 2) {
+					cmdByteBuf.writeByte(
+							Integer.parseInt(StringUtils.leftPad(Integer.toBinaryString(historyNums.get(i)), 4, "0")
+									+ StringUtils.leftPad(Integer.toBinaryString(historyNums.get(i + 1)), 4, "0"), 2));
+				}
+			}
+			// 历史每秒绊绳个数
+			List<Integer> historyTripWireNums = record.getHistoryTripWireNums();
+			if (historyTripWireNums != null) {
+				StringBuilder builder = new StringBuilder();
+				for (int i = 0; i < historyTripWireNums.size(); i++) {
+					builder.append(historyTripWireNums.get(i));
+					if ((i + 1) % 8 == 0) {
+						cmdByteBuf.writeByte(Integer.parseInt(builder.toString(), 2));
+						builder = new StringBuilder();
+					}
+				}
+			}
+			byte[] bytes = ByteBufUtil.getBytes(cmdByteBuf);
+			return HexUtils.toHex(bytes);
+		} catch (Exception e) {
+			throw e;
+		} finally {
+			ByteBufUtils.release(cmdByteBuf);
 		}
 	}
 

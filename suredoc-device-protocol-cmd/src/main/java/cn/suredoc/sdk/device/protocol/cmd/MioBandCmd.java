@@ -503,6 +503,9 @@ public class MioBandCmd {
 			transportLayerData.setCtrl(ctrl);
 			transportLayerData.setPort(1);
 			transportLayerData.setSeq(seq);
+			if (ctrlData.isDebug()) {
+				transportLayerData.setDebug(0xaaaa);
+			}
 			if (payload != null) {
 				transportLayerData.setPayload(payload);
 				transportLayerData.setLength(transportLayerData.getPayload().length);

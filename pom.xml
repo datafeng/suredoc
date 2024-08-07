@@ -8,7 +8,7 @@
 	<version>${revision}</version>
 	<packaging>pom</packaging>
 	<properties>
-		<revision>2.0.1-SNAPSHOT</revision>
+		<revision>2.0.1</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>

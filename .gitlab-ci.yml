@@ -9,20 +9,9 @@ before_script:
 
 stages:
   - test
-  - deploy
 
 test:
   stage: test
   tags: [maven]
   script:
     - 'mvn $MAVEN_CLI_OPTS clean test'
-
-deploy:
-  stage: deploy
-  tags: [maven]
-  script:
-    - 'mvn $MAVEN_CLI_OPTS clean deploy -DskipTests=true'
-  except:
-    variables:
-      - $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      

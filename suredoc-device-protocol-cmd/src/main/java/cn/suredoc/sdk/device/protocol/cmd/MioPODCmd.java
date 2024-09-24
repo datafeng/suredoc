@@ -91,7 +91,7 @@ public class MioPODCmd {
 	 * 验证指令，格式1
 	 * 
 	 * @param sid 会话ID，取值范围0~3
-	 * @return
+	 * @return 验证指令
 	 */
 	public static String identification(int sid) {
 		validateSid(sid);
@@ -112,7 +112,7 @@ public class MioPODCmd {
 	 * 配对指令，格式1
 	 * 
 	 * @param sid 会话ID，取值范围0~3
-	 * @return
+	 * @return 配对指令
 	 */
 	public static String pair(int sid) {
 		validateSid(sid);
@@ -133,7 +133,7 @@ public class MioPODCmd {
 	 * 断开连接指令，格式1
 	 * 
 	 * @param sid 会话ID，取值范围0~3
-	 * @return
+	 * @return 断开连接指令
 	 */
 	public static String disconnect(int sid) {
 		validateSid(sid);
@@ -154,7 +154,7 @@ public class MioPODCmd {
 	 * 获取设备信息，格式1
 	 * 
 	 * @param sid 会话ID，取值范围0~3
-	 * @return
+	 * @return 获取设备信息指令
 	 */
 	public static String getDeviceInfo(int sid) {
 		validateSid(sid);
@@ -178,8 +178,8 @@ public class MioPODCmd {
 
 	/**
 	 * 同步信息指令，格式2
-	 * 
-	 * @return
+	 * @param sid 会话ID
+	 * @return 同步信息指令
 	 */
 	public static List<BlobData> syncInfo(int sid) {
 		validateSid(sid);
@@ -217,7 +217,7 @@ public class MioPODCmd {
 	 * @param sid      会话ID
 	 * @param syncInfo 要同步的信息
 	 * 
-	 * @return
+	 * @return 同步信息指令
 	 */
 	public static List<BlobData> syncInfo(int sid, SyncInfo syncInfo) {
 		validateSid(sid);
@@ -338,8 +338,9 @@ public class MioPODCmd {
 
 	/**
 	 * 震动提醒设置指令，格式2
-	 * 
-	 * @return
+	 * @param sid 会话ID
+	 * @param enable 启用
+	 * @return 震动提醒设置指令
 	 */
 	public static List<BlobData> shakeSetting(int sid, boolean enable) {
 		validateSid(sid);
@@ -356,10 +357,10 @@ public class MioPODCmd {
 	/**
 	 * 分割blob数据块
 	 * 
-	 * @param blobBytes
-	 * @param sid
-	 * @param oid
-	 * @return
+	 * @param blobBytes 要分割的数据块
+	 * @param sid       会话ID
+	 * @param oid       对象ID
+	 * @return blob数据块
 	 */
 	public static List<BlobData> splitBlobData(byte[] blobBytes, int sid, int oid) {
 		// 计算crc16
@@ -394,8 +395,8 @@ public class MioPODCmd {
 	/**
 	 * 计算CRC16
 	 * 
-	 * @param bytes
-	 * @return
+	 * @param bytes 字节流
+	 * @return CRC16
 	 */
 	public static long crc16(byte[] bytes) {
 		CRC16 crc16 = new CRC16(new CRC16XModem());
@@ -420,7 +421,7 @@ public class MioPODCmd {
 		/**
 		 * 十六进制数据
 		 * 
-		 * @return
+		 * @return 十六进制数据
 		 */
 		public String toHex() {
 			ByteBuf buf = null;
@@ -451,8 +452,8 @@ public class MioPODCmd {
 		/**
 		 * 解析格式2 Blob传输
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制数据
+		 * @return Blob传输对象
 		 */
 		public static BlobData parseFromHex(String hex) {
 			if (StringUtils.isEmpty(hex) || hex.length() < 6) {
@@ -503,7 +504,7 @@ public class MioPODCmd {
 		/**
 		 * 生成格式1十六进制数据
 		 * 
-		 * @return
+		 * @return 十六进制数据
 		 */
 		public String toHex() {
 			StringBuilder sb = new StringBuilder();
@@ -534,8 +535,8 @@ public class MioPODCmd {
 		/**
 		 * 解析格式1
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制数据
+		 * @return 启动或反馈对象
 		 */
 		public static RequestOrAckData parseFromHex(String hex) {
 			if (StringUtils.isEmpty(hex) || hex.length() < 6) {

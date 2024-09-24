@@ -45,7 +45,7 @@ public class DeviceConnectionState implements Serializable {
 	/**
 	 * 已连接的设备MAC列表
 	 * 
-	 * @return
+	 * @return 已连接的设备MAC列表
 	 */
 	public List<String> getConnectedMacList() {
 		if (this.getNodes() == null || this.getNodes().isEmpty()) {

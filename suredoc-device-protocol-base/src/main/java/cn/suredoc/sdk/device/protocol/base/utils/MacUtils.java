@@ -5,7 +5,7 @@ public class MacUtils {
 	/**
 	 * mac添加:
 	 * 
-	 * @param mac
+	 * @param mac MAC地址
 	 * @return
 	 */
 	public static String convertMac(String mac) {

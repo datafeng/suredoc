@@ -63,7 +63,7 @@ public class DiTask implements Serializable {
 		 * 解析枚举
 		 * 
 		 * @param code 编码
-		 * @return
+		 * @return 任务类型
 		 */
 		public static DiTaskType parse(Object code) {
 			DiTaskType[] enums = DiTaskType.class.getEnumConstants();

@@ -9,7 +9,7 @@ public class CrcUtils {
 	/**
 	 * crc32
 	 * 
-	 * @param str
+	 * @param str 字符串
 	 * @return
 	 */
 	public static long crc32(String str) {
@@ -22,7 +22,7 @@ public class CrcUtils {
 	/**
 	 * crc32
 	 * 
-	 * @param bytes
+	 * @param bytes 字节流
 	 * @return
 	 */
 	public static long crc32(byte[] bytes) {

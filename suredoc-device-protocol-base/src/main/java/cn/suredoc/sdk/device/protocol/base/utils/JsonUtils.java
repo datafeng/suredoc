@@ -15,7 +15,7 @@ public class JsonUtils {
 	/**
 	 * 转换为JSON字符串
 	 * 
-	 * @param obj
+	 * @param obj 对象
 	 * @return
 	 */
 	public static String toJson(Object obj) {
@@ -28,7 +28,8 @@ public class JsonUtils {
 	/**
 	 * json 转 javabean
 	 * 
-	 * @param json
+	 * @param json  JSON字符串
+	 * @param clazz 要转换的目标类型
 	 * @return
 	 */
 	public static <T> T toBean(String json, Class<T> clazz) {

@@ -20,7 +20,7 @@ public class SignatureUtils {
 	 * @param token     访问令牌
 	 * @param timestamp 时间戳
 	 * @param nonce     随机数
-	 * @return
+	 * @return 是否合法
 	 */
 	public static boolean isValidSignature(String signature, String token, String timestamp, String nonce) {
 		if (StringUtils.isAnyBlank(signature, token, timestamp, nonce)) {
@@ -36,7 +36,7 @@ public class SignatureUtils {
 	 * @param token     访问令牌
 	 * @param timestamp 时间戳
 	 * @param nonce     随机数
-	 * @return
+	 * @return 签名
 	 */
 	public static String generateSignature(String token, String timestamp, String nonce) {
 		// 这里的token是个人端登录或注册用户时生成，在需要验证登录的接口中传入此token
@@ -51,8 +51,8 @@ public class SignatureUtils {
 	/**
 	 * 计算签名
 	 * 
-	 * @param strArr
-	 * @return
+	 * @param strArr 字符串数组
+	 * @return 签名
 	 */
 	public static String generateSignature(String[] strArr) {
 		// 参数进行字典序排序

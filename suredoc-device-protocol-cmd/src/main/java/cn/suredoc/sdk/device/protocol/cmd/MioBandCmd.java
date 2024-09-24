@@ -266,7 +266,7 @@ public class MioBandCmd {
 			/**
 			 * 十六进制字符串
 			 * 
-			 * @return
+			 * @return 十六进制字符串
 			 */
 			public String toHex() {
 				ByteBuf buf = null;
@@ -334,7 +334,7 @@ public class MioBandCmd {
 		 * 转换为多帧数据包
 		 * 
 		 * @param mtu mtu
-		 * @return
+		 * @return 多帧数据包
 		 */
 		public List<OtaCmdFrameData> toOtaCmdFrameData(int mtu) {
 			List<OtaCmdFrameData> result = new ArrayList<>();
@@ -423,7 +423,7 @@ public class MioBandCmd {
 		/**
 		 * 十六进制字符串
 		 * 
-		 * @return
+		 * @return 十六进制字符串
 		 */
 		public String toHex() {
 			ByteBuf buf = null;
@@ -524,7 +524,7 @@ public class MioBandCmd {
 		/**
 		 * 十六进制字符串
 		 * 
-		 * @return
+		 * @return 十六进制字符串
 		 */
 		public String toHex() {
 			ByteBuf buf = null;
@@ -553,7 +553,7 @@ public class MioBandCmd {
 		/**
 		 * 字节流
 		 * 
-		 * @return
+		 * @return 字节流
 		 */
 		public byte[] toByteArray() {
 			return HexUtils.toByteArray(this.toHex());
@@ -607,7 +607,7 @@ public class MioBandCmd {
 		 * 转换为链路层数据包
 		 * 
 		 * @param mtu mtu
-		 * @return
+		 * @return 链路层数据包
 		 */
 		public List<LinkLayerData> toLinkLayerData(int mtu) {
 			List<LinkLayerData> result = new ArrayList<>();
@@ -681,7 +681,7 @@ public class MioBandCmd {
 			/**
 			 * get ctrl
 			 * 
-			 * @return
+			 * @return ctrl
 			 */
 			public int value() {
 				StringBuilder fBuilder = new StringBuilder();
@@ -696,8 +696,8 @@ public class MioBandCmd {
 			/**
 			 * 解析成对象
 			 * 
-			 * @param ctrl
-			 * @return
+			 * @param ctrl ctrl
+			 * @return ctrl对象
 			 */
 			public static TransportLayerCtrlData parseFromInt(int ctrl) {
 				TransportLayerCtrlData data = new TransportLayerCtrlData();
@@ -734,7 +734,7 @@ public class MioBandCmd {
 		/**
 		 * 十六进制字符串
 		 * 
-		 * @return
+		 * @return 十六进制字符串
 		 */
 		public String toHex() {
 			ByteBuf buf = null;
@@ -804,7 +804,7 @@ public class MioBandCmd {
 			/**
 			 * get ctrl
 			 * 
-			 * @return
+			 * @return ctrl
 			 */
 			public int value() {
 				StringBuilder fBuilder = new StringBuilder();
@@ -818,8 +818,8 @@ public class MioBandCmd {
 			/**
 			 * 解析成对象
 			 * 
-			 * @param ctrl
-			 * @return
+			 * @param ctrl ctrl
+			 * @return ctrl对象
 			 */
 			public static LinkLayerCtrlData parseFromInt(int ctrl) {
 				LinkLayerCtrlData data = new LinkLayerCtrlData();
@@ -836,9 +836,9 @@ public class MioBandCmd {
 	/**
 	 * 连接MTU指令
 	 * 
-	 * @param seq
-	 * @param mtu
-	 * @return
+	 * @param seq 序列号
+	 * @param mtu MTU
+	 * @return 连接MTU指令
 	 */
 	public static TransportLayerData buildMtuRequest(int seq, int mtu) {
 		byte[] payload = ConnectNegotiationParm_t.newBuilder().setMaxTransimissionUnit(mtu).build().toByteArray();
@@ -848,8 +848,8 @@ public class MioBandCmd {
 	/**
 	 * 读取设备时间指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 读取设备时间指令
 	 */
 	public static TransportLayerData buildReadDeviceTimeRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(1, 1).toByteArray());
@@ -858,7 +858,7 @@ public class MioBandCmd {
 	/**
 	 * 设置设备时间指令
 	 * 
-	 * @param seq
+	 * @param seq          序列号
 	 * @param timestamp    GTM时间，单位秒
 	 * @param timezone     时区，单位分钟
 	 * @param timezoneCity 时区对应城市，默认发英文，如：beijing、shanghai、hongkong、newyork
@@ -866,7 +866,7 @@ public class MioBandCmd {
 	 * @param dateFormat   日期显示格式，收到无效值不更新设置 0：无效 1：yyyy-m-d：2020-1-1 2：yyyy/m/d
 	 *                     3：d-m-yyyy 4：d/m/yyyy 5：yyyy年m月d日 6：m-d 7：m/d
 	 *                     8：d-mmm-yyyy：1-Jan-20 9：d-mmm
-	 * @return
+	 * @return 设置设备时间指令
 	 */
 	public static TransportLayerData buildSetDeviceTimeRequest(int seq, int timestamp, int timezone,
 			String timezoneCity, int timeFormat, int dateFormat) {
@@ -878,8 +878,8 @@ public class MioBandCmd {
 	/**
 	 * 读取设备版本信息指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 读取设备版本信息指令
 	 */
 	public static TransportLayerData buildReadDeviceInfoRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(1, 3).toByteArray());
@@ -888,8 +888,8 @@ public class MioBandCmd {
 	/**
 	 * 读取设备电量指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 读取设备电量指令
 	 */
 	public static TransportLayerData buildReadDeviceBatteryRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(1, 4).toByteArray());
@@ -898,8 +898,8 @@ public class MioBandCmd {
 	/**
 	 * 获取心率相关设置指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 获取心率相关设置指令
 	 */
 	public static TransportLayerData buildGetHrSwitchRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(2, 1).toByteArray());
@@ -908,10 +908,10 @@ public class MioBandCmd {
 	/**
 	 * 获取日常数据记录指令
 	 * 
-	 * @param seq
-	 * @param dataType
-	 * @param recordType
-	 * @return
+	 * @param seq        序列号
+	 * @param dataType   数据类型
+	 * @param recordType 记录类型
+	 * @return 获取日常数据记录指令
 	 */
 	public static TransportLayerData buildGetRecordDataRequest(int seq, int dataType, int recordType) {
 		byte[] payload = RecordData_t.newBuilder().setDataType(dataType).setRecordType(recordType).build()
@@ -922,8 +922,8 @@ public class MioBandCmd {
 	/**
 	 * 获取睡眠报告指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 获取睡眠报告指令
 	 */
 	public static TransportLayerData buildGetSleepReportRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(2, 12).toByteArray());
@@ -932,9 +932,9 @@ public class MioBandCmd {
 	/**
 	 * 读取压力值指令
 	 * 
-	 * @param seq
+	 * @param seq    序列号
 	 * @param status 所处状态 0x01：睡前
-	 * @return
+	 * @return 读取压力值指令
 	 */
 	public static TransportLayerData buildGetPressureStatusRequest(int seq, int status) {
 		byte[] payload = PressureStatusReq_t.newBuilder().setStatus(status).build().toByteArray();
@@ -944,8 +944,8 @@ public class MioBandCmd {
 	/**
 	 * 获取日常活动数值指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 获取日常活动数值指令
 	 */
 	public static TransportLayerData buildTodayActiveTotalRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(3, 7).toByteArray());
@@ -954,10 +954,10 @@ public class MioBandCmd {
 	/**
 	 * 获取运动记录ID指令
 	 * 
-	 * @param seq
-	 * @param startTime
-	 * @param endTime
-	 * @return
+	 * @param seq       序列号
+	 * @param startTime 开始时间
+	 * @param endTime   结束时间
+	 * @return 获取运动记录ID指令
 	 */
 	public static TransportLayerData buildGetSportIdRequest(int seq, int startTime, int endTime) {
 		byte[] payload = SportDescription_t.newBuilder().setEndTime(endTime).setStartTime(startTime).build()
@@ -968,9 +968,9 @@ public class MioBandCmd {
 	/**
 	 * 获取运动记录文件指令
 	 * 
-	 * @param seq
-	 * @param sportId
-	 * @return
+	 * @param seq     序列号
+	 * @param sportId 运动记录ID
+	 * @return 获取运动记录文件指令
 	 */
 	public static TransportLayerData buildGetSportDetailFileRequest(int seq, String sportId) {
 		byte[] payload = SportDetail_t.newBuilder().setSportIds(sportId).build().toByteArray();
@@ -980,8 +980,8 @@ public class MioBandCmd {
 	/**
 	 * 获取7天活动历史汇总指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 获取7天活动历史汇总指令
 	 */
 	public static TransportLayerData buildGetHistory7DayDataRequest(int seq) {
 		return TransportLayerData.request(seq, new CmdData(3, 10).toByteArray());
@@ -990,9 +990,9 @@ public class MioBandCmd {
 	/**
 	 * 获取文件列表指令
 	 * 
-	 * @param seq
-	 * @param fileType
-	 * @return
+	 * @param seq      序列号
+	 * @param fileType 文件类型
+	 * @return 获取文件列表指令
 	 */
 	public static TransportLayerData buildGetFileListRequest(int seq, int fileType) {
 		byte[] payload = GetFileListReq_t.newBuilder().setFileType(fileType).build().toByteArray();
@@ -1002,10 +1002,10 @@ public class MioBandCmd {
 	/**
 	 * 获取文件指令
 	 * 
-	 * @param seq
-	 * @param fileName
-	 * @param fileType
-	 * @return
+	 * @param seq      序列号
+	 * @param fileName 文件名
+	 * @param fileType 文件类型
+	 * @return 获取文件指令
 	 */
 	public static TransportLayerData buildGetFileRequest(int seq, String fileName, int fileType) {
 		byte[] payload = GetFileRequest_t.newBuilder().setFilename(fileName).setFileType(fileType).build()
@@ -1016,8 +1016,8 @@ public class MioBandCmd {
 	/**
 	 * 设备上报事件响应指令
 	 * 
-	 * @param seq
-	 * @return
+	 * @param seq 序列号
+	 * @return 设备上报事件响应指令
 	 */
 	public static TransportLayerData buildEventResponse(int seq) {
 		return TransportLayerData.response(seq, new CmdData(1, 16 + 0x80).toByteArray());
@@ -1026,10 +1026,11 @@ public class MioBandCmd {
 	/**
 	 * 发送文件响应指令
 	 * 
-	 * @param taskId
-	 * @param receivedSize
-	 * @param seq
-	 * @return
+	 * @param taskId       任务ID
+	 * @param receivedSize 已接收的文件大小
+	 * @param seq          序列号
+	 * @param errorCode    错误码
+	 * @return 发送文件响应指令
 	 */
 	public static TransportLayerData buildFileSendResponse(int taskId, int receivedSize, int seq, int errorCode) {
 		byte[] payload = FileSendResponse.newBuilder().setTaskId(taskId).setErrorCode(errorCode)
@@ -1040,10 +1041,10 @@ public class MioBandCmd {
 	/**
 	 * 发送文件块响应指令
 	 * 
-	 * @param taskId
-	 * @param seq
-	 * @param errorCode
-	 * @return
+	 * @param taskId    任务ID
+	 * @param seq       序列号
+	 * @param errorCode 错误码
+	 * @return 发送文件块响应指令
 	 */
 	public static TransportLayerData buildFileChunkSendResponse(int taskId, int seq, int errorCode) {
 		byte[] payload = FileChunkSendResponse.newBuilder().setTaskId(taskId).setErrorCode(errorCode).build()
@@ -1054,10 +1055,10 @@ public class MioBandCmd {
 	/**
 	 * 发送文件结束响应指令
 	 * 
-	 * @param taskId
-	 * @param seq
-	 * @param errorCode
-	 * @return
+	 * @param taskId    任务ID
+	 * @param seq       序列号
+	 * @param errorCode 错误码
+	 * @return 发送文件结束响应指令
 	 */
 	public static TransportLayerData buildFileSendCompleteResponse(int taskId, int seq, int errorCode) {
 		byte[] payload = FileSendComplete_t.newBuilder().setTaskId(taskId).setErrorCode(errorCode).build()
@@ -1068,7 +1069,7 @@ public class MioBandCmd {
 	/**
 	 * 时区，单位：分钟
 	 * 
-	 * @return
+	 * @return 时区
 	 */
 	public static int timezone() {
 		Calendar calendar = Calendar.getInstance();
@@ -1078,8 +1079,8 @@ public class MioBandCmd {
 	/**
 	 * 读取数据头 0xa5a5
 	 * 
-	 * @param buffer
-	 * @param sb
+	 * @param buffer 缓存
+	 * @param sb     字符缓存
 	 */
 	public static void readDataHeader(ByteBuf buffer, StringBuilder sb) {
 		short h1 = buffer.readUnsignedByte();

@@ -32,39 +32,39 @@ import lombok.Setter;
  */
 public class RopeCmd {
 	/**
-	 * 基站-->跳绳 读取跳绳固件版本
+	 * 基站 ==》跳绳 读取跳绳固件版本
 	 */
 	public static final String ROPE_FIRMWARE_CHARACTERISTIC_UUID = "00002a26-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 基站-->跳绳 跳绳主服务UUID
+	 * 基站 ==》跳绳 跳绳主服务UUID
 	 */
 	public static final String ROPE_MAIN_SERVICE_UUID = "0000ffd0-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 基站-->跳绳 写入跳绳数据主通道
+	 * 基站 ==》跳绳 写入跳绳数据主通道
 	 */
 	public static final String ROPE_WRITE_CHARACTERISTIC_UUID = "0000ffd1-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 跳绳-->基站 跳绳数据通知主通道
+	 * 跳绳 ==》基站 跳绳数据通知主通道
 	 */
 	public static final String ROPE_NOTIFY_CHARACTERISTIC_UUID = "0000ffd2-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 基站-->跳绳 文件传输协议控制命令通道
+	 * 基站 ==》跳绳 文件传输协议控制命令通道
 	 */
 	public static final String ROPE_CONTROL_WRITE_CHARACTERISTIC_UUID = "0000fec1-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 跳绳-->基站 文件传输协议控制命令通知通道
+	 * 跳绳 ==》基站 文件传输协议控制命令通知通道
 	 */
 	public static final String ROPE_CONTROL_NOTIFY_CHARACTERISTIC_UUID = "0000fec2-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 基站-->跳绳 文件传输协议文件内容发送通道
+	 * 基站 ==》跳绳 文件传输协议文件内容发送通道
 	 */
 	public static final String ROPE_FILE_WRITE_CHARACTERISTIC_UUID = "0000fec3-0000-1000-8000-00805f9b34fb";
 	/**
-	 * 基站<-->跳绳 文件传输协议控制命令通道（旧版）
+	 * 基站《==》跳绳 文件传输协议控制命令通道（旧版）
 	 */
 	public static final String ROPE_OLD_WRITE_NOTIFY_CHARACTERISTIC_UUID = "00005631-55aa-efde-2323-985feabcd512";
 	/**
-	 * 基站-->跳绳 文件传输协议文件内容发送通道（旧版）
+	 * 基站 ==》跳绳 文件传输协议文件内容发送通道（旧版）
 	 */
 	public static final String ROPE_OLD_FILE_WRITE_CHARACTERISTIC_UUID = "00005632-55aa-efde-2323-985feabcd512";
 
@@ -86,7 +86,7 @@ public class RopeCmd {
 	 * @param mode    模式，0：倒计时跳，1：倒计数跳，2：自由跳
 	 * @param setting 设置的倒计时跳时间/倒计时跳次数
 	 * @param delay   延迟清零时间：单位秒
-	 * @return
+	 * @return 跳绳清零指令
 	 */
 	public static String generateRopeStartCmd(int mode, int setting, int delay) {
 		// 倒计时跳 FCA05203810900003C00CDC698610000
@@ -129,8 +129,8 @@ public class RopeCmd {
 	/**
 	 * 生成跳绳数据-A2版本
 	 * 
-	 * @param record
-	 * @return
+	 * @param record 跳绳数据对象
+	 * @return 跳绳数据十六进制字符串
 	 */
 	public static String generateRopeRecordA2Cmd(RopeRecordA2Dto record) {
 		ByteBuf cmdByteBuf = null;
@@ -189,8 +189,8 @@ public class RopeCmd {
 
 	/**
 	 * OTA 文件信息
-	 * 
-	 * @return
+	 * @param zipFile 压缩包
+	 * @return OTA 文件信息
 	 */
 	public static OtaFileInfo getOtaFileInfo(ZipFile zipFile) {
 		InputStream inputStream = null;
@@ -227,10 +227,10 @@ public class RopeCmd {
 	/**
 	 * OTA 文件信息（0x02）
 	 * 
+	 * @param zipFile     压缩包
 	 * @param fileType OTA文件类型，0:应用文件，1：bootloader 文件
-	 * @param size     OTA文件大小
 	 * @param prnn     预留：0
-	 * @return
+	 * @return OTA 文件信息（0x02）
 	 */
 	public static String generateOtaInfoCmd(ZipFile zipFile, int fileType, int prnn) {
 		ByteBuf cmdByteBuf = null;
@@ -278,7 +278,7 @@ public class RopeCmd {
 	 * 文件传输完成（0x10）
 	 * 
 	 * @param fileType 1：字符串文件； 2：OTA 文件； 3：图库文件；
-	 * @return
+	 * @return 文件传输完成（0x10）
 	 */
 	public static String generateFileSendFinishCmd(int fileType) {
 		ByteBuf cmdByteBuf = null;
@@ -345,7 +345,7 @@ public class RopeCmd {
 		/**
 		 * 开始 OTA（0x01）
 		 * 
-		 * @return
+		 * @return 开始 OTA（0x01）
 		 */
 		public static String generate0x01Cmd() {
 			return "0104";
@@ -355,7 +355,7 @@ public class RopeCmd {
 		 * 发送 OTA 头信息（0x02）
 		 * 
 		 * @param cmd 0：发送头信息； 1：头信息发送完成
-		 * @return
+		 * @return 发送 OTA 头信息（0x02）
 		 */
 		public static String generate0x02Cmd(int cmd) {
 			return cmd == 0 ? "0200" : "0201";
@@ -364,7 +364,7 @@ public class RopeCmd {
 		/**
 		 * 使设备进入 OTA 文件接收模式（0x03）
 		 * 
-		 * @return
+		 * @return 使设备进入 OTA 文件接收模式（0x03）
 		 */
 		public static String generate0x03Cmd() {
 			return "03";
@@ -373,7 +373,7 @@ public class RopeCmd {
 		/**
 		 * 使设备自校验 OTA 文件的有效性（0x04）
 		 * 
-		 * @return
+		 * @return 使设备自校验 OTA 文件的有效性（0x04）
 		 */
 		public static String generate0x04Cmd() {
 			return "04";
@@ -382,7 +382,7 @@ public class RopeCmd {
 		/**
 		 * 使设备激活 OTA 文件并复位（0x05）
 		 * 
-		 * @return
+		 * @return 使设备激活 OTA 文件并复位（0x05）
 		 */
 		public static String generate0x05Cmd() {
 			return "05";
@@ -391,7 +391,7 @@ public class RopeCmd {
 		/**
 		 * 复位设备（0x06）
 		 * 
-		 * @return
+		 * @return 复位设备（0x06）
 		 */
 		public static String generate0x06Cmd() {
 			return "06";
@@ -401,7 +401,7 @@ public class RopeCmd {
 		 * OTA 文件大小
 		 * 
 		 * @param fileSize 文件大小
-		 * @return
+		 * @return OTA 文件大小
 		 */
 		public static String generateOtaFileSizeCmd(int fileSize) {
 			ByteBuf cmdByteBuf = null;
@@ -426,7 +426,7 @@ public class RopeCmd {
 		 * @param projectNumber
 		 * @param applicationVersion
 		 * @param firmwareCrc16
-		 * @return
+		 * @return OTA头信息
 		 */
 		public static String generateOtaHeaderInfoCmd(int projectNumber, int applicationVersion, int firmwareCrc16) {
 			ByteBuf cmdByteBuf = null;

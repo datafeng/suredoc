@@ -153,7 +153,7 @@ public class DIClient {
 	 * 网关任务线程
 	 * 
 	 * @param gatewayMac 基站MAC地址
-	 * @return
+	 * @return 网关任务线程
 	 */
 	public static ExecutorService getThread(String gatewayMac) {
 		ExecutorService executorService = gatewaySingleThread.get(gatewayMac);
@@ -199,7 +199,7 @@ public class DIClient {
 	/**
 	 * 获取AC访问令牌
 	 * 
-	 * @return
+	 * @return AC访问令牌
 	 */
 	protected String getAccessToken() {
 		return this.acService.getAccessToken(this.acUrl);
@@ -208,7 +208,7 @@ public class DIClient {
 	/**
 	 * 客户端构建
 	 * 
-	 * @return
+	 * @return 客户端构建器
 	 */
 	public static DIClientBuilder builder() {
 		return new DIClientBuilder();
@@ -217,9 +217,9 @@ public class DIClient {
 	/**
 	 * 登录AC
 	 * 
-	 * @param key
-	 * @param secret
-	 * @return
+	 * @param key    key
+	 * @param secret secret
+	 * @return AC访问令牌
 	 */
 	public ACAccessToken login(String key, String secret) {
 		String url = "";
@@ -243,7 +243,6 @@ public class DIClient {
 	 * 重启基站
 	 * 
 	 * @param gatewayMac 基站MAC地址
-	 * @return
 	 */
 	public void rebootGateway(String gatewayMac) {
 		String url = "";
@@ -270,7 +269,7 @@ public class DIClient {
 	 * 查询基站状态
 	 * 
 	 * @param gatewayMac 基站MAC地址
-	 * @return
+	 * @return 基站状态
 	 */
 	public GatewayStatus getGatewayStatus(String gatewayMac) {
 		String url = "";
@@ -298,7 +297,7 @@ public class DIClient {
 	/**
 	 * 查询所有在线基站
 	 * 
-	 * @return
+	 * @return 在线基站
 	 */
 	public List<GatewayStatus> getOnlineGateway() {
 		String url = "";
@@ -325,9 +324,8 @@ public class DIClient {
 	/**
 	 * 查询基站已连接的设备
 	 * 
-	 * @param accessToken
-	 * @param gatewayMac  基站MAC地址
-	 * @return
+	 * @param gatewayMac 基站MAC地址
+	 * @return 基站已连接的设备
 	 */
 	public DeviceConnectionState getConnectedDeviceList(String gatewayMac) {
 		String url = "";
@@ -358,9 +356,9 @@ public class DIClient {
 	/**
 	 * 跳绳清零
 	 * 
-	 * @param accessToken
-	 * @param gatewayMac  网关MAC
-	 * @param macs        跳绳MAC
+	 * @param gatewayMac 网关MAC
+	 * @param macs       跳绳MAC
+	 * @return 执行结果
 	 */
 	public Map<String, Boolean> startRope(String gatewayMac, List<String> macs) {
 		Map<String, Boolean> result = new LinkedHashMap<>(macs.size());
@@ -388,6 +386,7 @@ public class DIClient {
 	 * @param gatewayMac 网关MAC
 	 * @param macs       跳绳MAC
 	 * @param handle     写入数据的handle
+	 * @return 执行结果
 	 */
 	public Map<String, Boolean> startRope(String gatewayMac, List<String> macs, int handle) {
 		Map<String, Boolean> result = new LinkedHashMap<>(macs.size());
@@ -417,7 +416,7 @@ public class DIClient {
 	 * @param mac             跳绳MAC
 	 * @param firmwareVersion 固件版本
 	 * @param filePath        固件文件地址
-	 * @return
+	 * @return OTA结果
 	 */
 	public boolean ropeOta(String gatewayMac, String mac, String firmwareVersion, String filePath) {
 		String currentFirmwareVersion = this.getMioRopeFirmwareVersion(gatewayMac, mac);
@@ -574,7 +573,7 @@ public class DIClient {
 	 * @param mac        蓝牙设备MAC
 	 * @param handle     写入数据的handle，与UUID关联
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean writeHex(String gatewayMac, String mac, int handle, String hex) {
 		return writeHex(gatewayMac, mac, handle, hex, false);
@@ -588,7 +587,7 @@ public class DIClient {
 	 * @param handle     写入数据的handle，与UUID关联
 	 * @param hex        要下发的十六进制数据
 	 * @param noResponse 不需要设备响应
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean writeHex(String gatewayMac, String mac, int handle, String hex, boolean noResponse) {
 		String url = "";
@@ -621,7 +620,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param mac        蓝牙设备MAC
 	 * @param handle     要读取数据的handle，与UUID关联
-	 * @return
+	 * @return 读取到的数据
 	 */
 	public String readValue(String gatewayMac, String mac, int handle) {
 		String url = "";
@@ -641,10 +640,9 @@ public class DIClient {
 	/**
 	 * 获取跳绳固件版本
 	 * 
-	 * @param accessToken AC访问令牌
-	 * @param gatewayMac  基站MAC
-	 * @param mac         跳绳MAC
-	 * @return
+	 * @param gatewayMac 基站MAC
+	 * @param mac        跳绳MAC
+	 * @return 跳绳固件版本
 	 */
 	public String getMioRopeFirmwareVersion(String gatewayMac, String mac) {
 		Integer firmwareHandle = this.getHandle(gatewayMac, mac, RopeCmd.ROPE_FIRMWARE_CHARACTERISTIC_UUID);
@@ -661,7 +659,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param miopodMac  蓝牙设备MAC
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean getWriteToMioPod(String gatewayMac, String miopodMac, String hex) {
 		return writeHex(gatewayMac, miopodMac, MioPODCmd.GET_WRITE_HANDLE, hex);
@@ -673,7 +671,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param miopodMac  蓝牙设备MAC
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean pushWriteToMioPod(String gatewayMac, String miopodMac, String hex) {
 		return writeHex(gatewayMac, miopodMac, MioPODCmd.PUSH_WRITE_HANDLE, hex);
@@ -685,7 +683,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param miopodMac  蓝牙设备MAC
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean postWriteToMioPod(String gatewayMac, String miopodMac, String hex) {
 		return writeHex(gatewayMac, miopodMac, MioPODCmd.POST_WRITE_HANDLE, hex);
@@ -697,7 +695,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param miobandMac 蓝牙设备MAC
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean writeToMioBand(String gatewayMac, String miobandMac, String hex) {
 		return writeHex(gatewayMac, miobandMac, MioBandCmd.WRITE_HANDLE, hex);
@@ -709,7 +707,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param mac        蓝牙设备MAC
 	 * @param hex        要下发的十六进制数据
-	 * @return
+	 * @return 写入结果
 	 */
 	public boolean writeToMioRope(String gatewayMac, String mac, String hex) {
 		Integer handle = this.getHandle(gatewayMac, mac, RopeCmd.ROPE_WRITE_CHARACTERISTIC_UUID);
@@ -724,10 +722,10 @@ public class DIClient {
 	 * 通过基站下发数据给已连接的MioBand手环
 	 * 
 	 * @param gatewayMac         基站MAC
-	 * @param mac                蓝牙设备MAC
+	 * @param miobandMac         蓝牙设备MAC
 	 * @param transportLayerData 要下发的数据
-	 * @param mtu
-	 * @return
+	 * @param mtu                MTU
+	 * @return 写入结果
 	 */
 	public boolean writeToMioBand(String gatewayMac, String miobandMac, TransportLayerData transportLayerData,
 			int mtu) {
@@ -744,11 +742,10 @@ public class DIClient {
 	/**
 	 * 查询蓝牙设备对应特征的handle
 	 * 
-	 * @param accessToken AC访问令牌
-	 * @param gatewayMac  基站MAC
-	 * @param mac         蓝牙设备MAC
-	 * @param uuid        特征UUID
-	 * @return
+	 * @param gatewayMac 基站MAC
+	 * @param mac        蓝牙设备MAC
+	 * @param uuid       特征UUID
+	 * @return handle
 	 */
 	public Integer getHandle(String gatewayMac, String mac, String uuid) {
 		String url = "";
@@ -771,7 +768,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param mac        蓝牙设备MAC
 	 * @param handle     写入数据的handle，与UUID关联
-	 * @return
+	 * @return 是否成功
 	 */
 	public boolean openNotify(String gatewayMac, String mac, int handle) {
 		return writeHex(gatewayMac, mac, handle, OPEN_NOTIFY_VALUE);
@@ -783,7 +780,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param mac        蓝牙设备MAC
 	 * @param handle     写入数据的handle，与UUID关联
-	 * @return
+	 * @return 是否成功
 	 */
 	public boolean openIndication(String gatewayMac, String mac, int handle) {
 		return writeHex(gatewayMac, mac, handle, OPEN_INDICATION_VALUE);
@@ -795,7 +792,7 @@ public class DIClient {
 	 * @param gatewayMac 基站MAC
 	 * @param mac        蓝牙设备MAC
 	 * @param handle     写入数据的handle，与UUID关联
-	 * @return
+	 * @return 是否成功
 	 */
 	public boolean closeNotify(String gatewayMac, String mac, int handle) {
 		return writeHex(gatewayMac, mac, handle, CLOSE_NOTIFY_VALUE);
@@ -807,6 +804,7 @@ public class DIClient {
 	 * @param gatewayMac 网关MAC
 	 * @param macs       蓝牙设备MAC
 	 * @param options    选项
+	 * @return 连接结果
 	 */
 	public Map<String, Boolean> connectBleDevice(String gatewayMac, List<String> macs, Map<String, Object> options) {
 		Map<String, Boolean> result = new LinkedHashMap<>(macs.size());
@@ -821,6 +819,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param mac        miopOD MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectMioPOD(String gatewayMac, String mac) {
 		Map<String, Object> options = new HashMap<>();
@@ -833,6 +832,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param mac        Mio Band手环MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectMioBand(String gatewayMac, String mac) {
 		Map<String, Object> options = new HashMap<>();
@@ -843,9 +843,9 @@ public class DIClient {
 	/**
 	 * 连接Mio跳绳
 	 * 
-	 * @param accessToken
-	 * @param gatewayMac  网关MAC
-	 * @param mac         Mio跳绳MAC
+	 * @param gatewayMac 网关MAC
+	 * @param mac        Mio跳绳MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectMioRope(String gatewayMac, String mac) {
 		Map<String, Object> options = new HashMap<>();
@@ -858,6 +858,8 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param mac        蓝牙设备MAC
+	 * @param options    选项
+	 * @return 是否连接成功
 	 */
 	public boolean connectBleDevice(String gatewayMac, String mac, Map<String, Object> options) {
 		String url = "";
@@ -886,6 +888,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param mac        蓝牙设备MAC
+	 * @return 是否断开连接成功
 	 */
 	public boolean disconnectBleDevice(String gatewayMac, String mac) {
 		String url = "";
@@ -914,6 +917,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param macs       蓝牙设备MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectMioPODBatch(String gatewayMac, List<String> macs) {
 		return connectBleDeviceBatch(gatewayMac, "random", macs);
@@ -924,6 +928,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param macs       蓝牙设备MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectMioBandBatch(String gatewayMac, List<String> macs) {
 		return connectBleDeviceBatch(gatewayMac, "random", macs);
@@ -934,6 +939,7 @@ public class DIClient {
 	 * 
 	 * @param gatewayMac 网关MAC
 	 * @param macs       蓝牙设备MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectRopeBatch(String gatewayMac, List<String> macs) {
 		return connectBleDeviceBatch(gatewayMac, "public", macs);
@@ -945,6 +951,7 @@ public class DIClient {
 	 * @param gatewayMac 网关MAC
 	 * @param macType    mac类型：public/random
 	 * @param macs       蓝牙设备MAC
+	 * @return 是否连接成功
 	 */
 	public boolean connectBleDeviceBatch(String gatewayMac, String macType, List<String> macs) {
 		JSONObject json = new JSONObject();
@@ -984,7 +991,8 @@ public class DIClient {
 	/**
 	 * 开启基站扫描
 	 * 
-	 * @param params
+	 * @param params 扫描参数
+	 * @return 是否开启扫描成功
 	 */
 	public boolean openScan(OpenScanParams params) {
 		String url = MessageFormat.format("{0}/api/aps/scan/open?access_token={1}", acUrl, this.getAccessToken());
@@ -1003,6 +1011,7 @@ public class DIClient {
 	 * 关闭基站扫描
 	 * 
 	 * @param gatewayMacList
+	 * @return 是否关闭扫描成功
 	 */
 	public boolean closeScan(List<String> gatewayMacList) {
 		String url = MessageFormat.format("{0}/api/aps/scan/close?access_token={1}", acUrl, this.getAccessToken());
@@ -1022,6 +1031,7 @@ public class DIClient {
 	/**
 	 * 创建SSE客户端接收蓝牙设备通知数据的URL
 	 * 
+	 * @return 创建SSE客户端接收蓝牙设备通知数据的URL
 	 */
 	public String getNotifyUrl() {
 		String url = "";
@@ -1039,6 +1049,7 @@ public class DIClient {
 	/**
 	 * 创建SSE客户端接收蓝牙设备连接事件的URL
 	 * 
+	 * @return 创建SSE客户端接收蓝牙设备连接事件的URL
 	 */
 	public String getConnectionStatusNotifyUrl() {
 		String url = "";
@@ -1055,7 +1066,7 @@ public class DIClient {
 	/**
 	 * 线程休眠
 	 * 
-	 * @param millis
+	 * @param millis 休眠时间，单位：毫秒
 	 */
 	protected void sleep(long millis) {
 		try {
@@ -1069,8 +1080,8 @@ public class DIClient {
 	/**
 	 * 响应是否成功
 	 * 
-	 * @param response
-	 * @return
+	 * @param response 响应
+	 * @return 响应是否成功
 	 */
 	protected boolean isSuccess(String response) {
 		if (StringUtils.isEmpty(response)) {
@@ -1097,7 +1108,7 @@ public class DIClient {
 	 * 
 	 * @param url  URL
 	 * @param uuid 特征UUID
-	 * @return
+	 * @return handle
 	 */
 	protected Integer getHandle(String url, String uuid) {
 		String response = "";
@@ -1135,7 +1146,7 @@ public class DIClient {
 	 * 通过基站读取已连接的蓝牙设备对应handle的数据
 	 * 
 	 * @param url URL
-	 * @return
+	 * @return 数据
 	 */
 	protected String readValue(String url) {
 		String response = "";

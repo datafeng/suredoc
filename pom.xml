@@ -7,6 +7,9 @@
 	<artifactId>suredoc-device-protocol-sdk-parent</artifactId>
 	<version>${revision}</version>
 	<packaging>pom</packaging>
+	<description>硕尔达设备蓝牙广播协议及连接协议，包含Mio Band手环，JC-*跳绳，mioPOD心率带</description>
+	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
+
 	<properties>
 		<revision>2.0.1</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
@@ -25,16 +28,34 @@
 		<commons-compress.version>1.26.1</commons-compress.version>
 		<log4j.version>2.23.1</log4j.version>
 	</properties>
-	<distributionManagement>
-		<snapshotRepository>
-			<id>suredoc</id>
-			<url>https://maven.suredoc.cn/repository/maven-snapshots/</url>
-		</snapshotRepository>
-		<repository>
-			<id>suredoc</id>
-			<url>https://maven.suredoc.cn/repository/maven-releases/</url>
-		</repository>
-	</distributionManagement>
+
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>
+				https://gitee.com/sure-doc/suredoc-device-protocol/blob/master/LICENSE</url>
+		</license>
+	</licenses>
+
+	<scm>
+		<connection>
+			scm:git:https://gitee.com/sure-doc/suredoc-device-protocol.git
+		</connection>
+		<developerConnection>
+			scm:git:https://gitee.com/sure-doc/suredoc-device-protocol.git
+		</developerConnection>
+		<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
+	</scm>
+
+	<developers>
+		<developer>
+			<name>Grit</name>
+			<email>grit@suredoc.cn</email>
+			<organization>suredoc</organization>
+			<organizationUrl>https://gitee.com/sure-doc</organizationUrl>
+		</developer>
+	</developers>
+
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -191,6 +212,24 @@
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.10.0</version>
+				<configuration>
+					<excludePackageNames>
+						cn.suredoc.sdk.device.protocol.protobuf.*
+					</excludePackageNames>
+				</configuration>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
 				<version>3.2.1</version>
 				<configuration>
@@ -201,6 +240,19 @@
 						<phase>compile</phase>
 						<goals>
 							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-gpg-plugin</artifactId>
+				<version>1.6</version>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>sign</goal>
 						</goals>
 					</execution>
 				</executions>
@@ -245,6 +297,15 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.sonatype.central</groupId>
+				<artifactId>central-publishing-maven-plugin</artifactId>
+				<version>0.5.0</version>
+				<extensions>true</extensions>
+				<configuration>
+					<publishingServerId>central</publishingServerId>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

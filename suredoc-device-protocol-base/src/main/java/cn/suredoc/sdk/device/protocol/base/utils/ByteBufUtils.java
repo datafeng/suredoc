@@ -12,7 +12,7 @@ public class ByteBufUtils {
 	/**
 	 * 释放缓存
 	 * 
-	 * @param byteBuf
+	 * @param byteBuf 缓存
 	 */
 	public static void release(ByteBuf byteBuf) {
 		if (byteBuf == null) {

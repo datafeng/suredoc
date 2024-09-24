@@ -10,7 +10,7 @@ public class HexUtils {
 	/**
 	 * 将十六进制字符串转换为字节数组
 	 * 
-	 * @param hex
+	 * @param hex 十六进制字符串
 	 * @return
 	 */
 	public static byte[] toByteArray(String hex) {
@@ -24,7 +24,7 @@ public class HexUtils {
 	/**
 	 * 将字节数组转换为十六进制字符串
 	 * 
-	 * @param bytes
+	 * @param bytes 字节流
 	 * @return
 	 */
 	public static String toHex(byte[] bytes) {
@@ -34,7 +34,7 @@ public class HexUtils {
 	/**
 	 * 将十六进制字符数组转换为字符串，编码UTF-8
 	 * 
-	 * @param hex
+	 * @param hex 十六进制字符串
 	 * @return
 	 */
 	public static String decodeHexStr(String hex) {

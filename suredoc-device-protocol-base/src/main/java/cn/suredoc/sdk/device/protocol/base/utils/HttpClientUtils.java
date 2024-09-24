@@ -38,7 +38,8 @@ public class HttpClientUtils {
 	}
 
 	/**
-	 * @Description: Get请求,不带参数
+	 * Get请求,不带参数
+	 * 
 	 * @param url 资源访问路径
 	 * @return String 响应内容
 	 */
@@ -78,8 +79,8 @@ public class HttpClientUtils {
 	/**
 	 * get请求 带参数
 	 * 
-	 * @param url
-	 * @param params
+	 * @param url    链接
+	 * @param params 参数
 	 * @return
 	 */
 	public static String get(String url, Map<String, Object> params) {
@@ -125,8 +126,8 @@ public class HttpClientUtils {
 
 	/**
 	 * 
-	 * @MethodName: post
-	 * @Description: Post请求,带参数
+	 * Post请求,带参数
+	 * 
 	 * @param url    资源访问路径
 	 * @param params 参数
 	 * @return String 响应内容
@@ -137,8 +138,8 @@ public class HttpClientUtils {
 
 	/**
 	 * 
-	 * @MethodName: post
-	 * @Description: Post请求,带参数
+	 * Post请求,带参数
+	 * 
 	 * @param url    资源访问路径
 	 * @param params 参数
 	 * @return String 响应内容
@@ -192,7 +193,8 @@ public class HttpClientUtils {
 
 	/**
 	 * 
-	 * @Description: delete请求
+	 * delete请求
+	 * 
 	 * @param url 资源访问路径
 	 * @return String 响应内容
 	 */
@@ -202,8 +204,10 @@ public class HttpClientUtils {
 
 	/**
 	 * 
-	 * @Description: delete请求
-	 * @param url 资源访问路径
+	 * delete请求
+	 * 
+	 * @param url     资源访问路径
+	 * @param headers 请求头
 	 * @return String 响应内容
 	 */
 	public static String delete(String url, Map<String, String> headers) {

@@ -11,7 +11,7 @@
 	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
 
 	<properties>
-		<revision>2.0.1</revision>
+		<revision>2.0.2-SNAPSHOT</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>

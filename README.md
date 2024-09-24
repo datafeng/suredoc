@@ -1,6 +1,30 @@
 # 硕尔达设备协议SDK
 
-## 解析数据示例
+
+
+## MAVEN坐标
+
+> 蓝牙广播数据解析SDK
+
+```
+<dependency>
+    <groupId>cn.suredoc.sdk</groupId>
+    <artifactId>suredoc-device-protocol-broadcast</artifactId>
+    <version>2.0.1</version>
+</dependency>
+```
+
+> 蓝牙连接数据采集SDK
+
+```
+<dependency>
+    <groupId>cn.suredoc.sdk</groupId>
+    <artifactId>suredoc-device-protocol-di</artifactId>
+    <version>2.0.1</version>
+</dependency>
+```
+
+## 广播数据解析示例
 
 ### 默认广播名
 

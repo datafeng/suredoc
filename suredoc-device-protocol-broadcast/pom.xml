@@ -18,6 +18,7 @@
 		<dependency>
 			<groupId>cn.suredoc.sdk</groupId>
 			<artifactId>suredoc-device-protocol-cmd</artifactId>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
 </project>

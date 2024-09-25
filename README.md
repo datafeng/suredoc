@@ -1,5 +1,6 @@
 # 硕尔达设备协议SDK
 
+[![Maven Central](https://img.shields.io/maven-central/v/cn.suredoc.sdk/suredoc-device-protocol-broadcast)](https://central.sonatype.com/artifact/cn.suredoc.sdk/suredoc-device-protocol-broadcast)
 
 
 ## MAVEN坐标

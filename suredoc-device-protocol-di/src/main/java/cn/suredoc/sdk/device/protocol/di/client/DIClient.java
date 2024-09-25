@@ -14,6 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.zip.ZipFile;
 
 import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.alibaba.fastjson.JSONArray;
@@ -432,7 +433,8 @@ public class DIClient {
 		} catch (Exception e) {
 			return false;
 		}
-
+		OtaFileInfo otaFileInfo = RopeCmd.getOtaFileInfo(otaFile);
+		IOUtils.closeQuietly(otaFile);
 		Integer mainNotifyHandle = this.getHandle(gatewayMac, mac, RopeCmd.ROPE_NOTIFY_CHARACTERISTIC_UUID);
 		if (mainNotifyHandle == null) {
 			return false;
@@ -455,8 +457,6 @@ public class DIClient {
 			if (!success) {
 				return false;
 			}
-			OtaFileInfo otaFileInfo = RopeCmd.getOtaFileInfo(otaFile);
-
 			// 开始OTA
 			success = this.writeHex(gatewayMac, mac, controlHandle, RopeCmd.OldOta.generate0x01Cmd());
 			if (!success) {

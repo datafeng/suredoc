@@ -278,14 +278,14 @@ public class MiopodHandler extends ACService {
 			switch (oid) {
 			case MioPODCmd.PAIR_CMD: {
 				// 配对或验证
-				SlaverRsp record = MioPODPB.SlaverRsp.parseFrom(bytes);
+				SlaverRsp record = MioPODPB.SlaverRsp.parseFrom(blogBytes);
 				log.info("随机数：" + record.getRandS());
 				log.info("验证状态：" + record.getStatus());
 				break;
 			}
 			case MioPODCmd.REAL_TIME_DATA_CMD: {
 				// 实时心率
-				RealTimeData record = MioPODPB.RealTimeData.parseFrom(bytes);
+				RealTimeData record = MioPODPB.RealTimeData.parseFrom(blogBytes);
 				// 是否处于暂停状态
 				boolean paused = (MioPODPB.StatusBitsMask.STATUS_BITS_MASK_PAUSED_VALUE
 						& record.getSystemStatusBits()) == MioPODPB.StatusBitsMask.STATUS_BITS_MASK_PAUSED_VALUE;
@@ -301,14 +301,14 @@ public class MiopodHandler extends ACService {
 			}
 			case MioPODCmd.RESTING_DATA_CMD: {
 				// 静息心率实时数据
-				RestingData record = MioPODPB.RestingData.parseFrom(bytes);
+				RestingData record = MioPODPB.RestingData.parseFrom(blogBytes);
 				log.info("静息心率实时数据：" + record.getRestingHr());
 				response = successResponse(oid, sid, seq);
 				break;
 			}
 			case MioPODCmd.RHR_RECORD_CMD: {
 				// 静息心率记录
-				RHRRecord record = MioPODPB.RHRRecord.parseFrom(bytes);
+				RHRRecord record = MioPODPB.RHRRecord.parseFrom(blogBytes);
 				List<RHRResult> resultList = record.getResultList();
 				for (RHRResult rhrResult : resultList) {
 					log.info("静息心率记录：" + "索引：" + rhrResult.getIndex());
@@ -320,7 +320,7 @@ public class MiopodHandler extends ACService {
 			}
 			case MioPODCmd.DAY_STATISTIC_CMD: {
 				// 每天运动数据统计
-				DayStatistic record = MioPODPB.DayStatistic.parseFrom(bytes);
+				DayStatistic record = MioPODPB.DayStatistic.parseFrom(blogBytes);
 				log.info("每天运动数据统计：时间戳" + record.getTimeUtc() + "," + formatUtc(record.getTimeUtc()));
 				log.info("总步数：" + record.getTotalSteps());
 				log.info("总卡路里：" + record.getTotalCalorie());
@@ -337,7 +337,7 @@ public class MiopodHandler extends ACService {
 			}
 			case MioPODCmd.WORKOUT_STATISTIC_CMD: {
 				// 单次运动数据统计
-				WorkoutStatistic record = MioPODPB.WorkoutStatistic.parseFrom(bytes);
+				WorkoutStatistic record = MioPODPB.WorkoutStatistic.parseFrom(blogBytes);
 				log.info("单次运动数据统计：" + "索引：" + record.getIndex() + ",开始时间：" + record.getBeginTimeUtc() + ","
 						+ formatUtc(record.getBeginTimeUtc()) + ",结束时间：" + record.getEndTimeUtc() + ","
 						+ formatUtc(record.getEndTimeUtc()) + ",总步数：" + record.getTotalSteps() + ",总卡路里："
@@ -349,7 +349,7 @@ public class MiopodHandler extends ACService {
 			}
 			case MioPODCmd.RECORD_INFO_CMD: {
 				// 运动记录
-				RecordInfo record = MioPODPB.RecordInfo.parseFrom(bytes);
+				RecordInfo record = MioPODPB.RecordInfo.parseFrom(blogBytes);
 				log.info("运动记录：" + "索引：" + record.getIndex());
 				log.info("时间戳：" + record.getTimeUtc() + "," + formatUtc(record.getTimeUtc()));
 				log.info("时间步长：" + record.getTimeStep());
@@ -366,14 +366,14 @@ public class MiopodHandler extends ACService {
 			}
 			case MioPODCmd.SYN_RECORD_PROGRESS_CMD: {
 				// 同步记录进度指示
-				SynRecordProgress record = MioPODPB.SynRecordProgress.parseFrom(bytes);
+				SynRecordProgress record = MioPODPB.SynRecordProgress.parseFrom(blogBytes);
 				log.debug("同步记录进度:" + record.getProgress());
 				// 反馈
 				response = successResponse(oid, sid, seq);
 				break;
 			}
 			case MioPODCmd.DEVICE_INFO_CMD: {
-				DeviceInfo record = MioPODPB.DeviceInfo.parseFrom(bytes);
+				DeviceInfo record = MioPODPB.DeviceInfo.parseFrom(blogBytes);
 				log.info("设备信息：" + "硬件版本：" + record.getHardwareVersion());
 				log.info("固件版本：" + record.getSoftwareVersion());
 				log.info("SN：" + record.getSerialNumber());

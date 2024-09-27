@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration status="INFO" monitorInterval="30">
+	<properties>
+		<property name="pattern">%d %p [%t][%file:%line] %m%n</property>
+	</properties>
+	<appenders>
+
+		<Console name="Console" target="SYSTEM_OUT" follow="true">
+			<PatternLayout pattern="${pattern}" />
+		</Console>
+	</appenders>
+
+	<loggers>
+		<logger name="cn.suredoc" level="DEBUG"></logger>
+		<logger name="com.alibaba" level="WARN"></logger>
+		<root level="INFO">
+			<appender-ref ref="Console" />
+		</root>
+	</loggers>
+
+</configuration>

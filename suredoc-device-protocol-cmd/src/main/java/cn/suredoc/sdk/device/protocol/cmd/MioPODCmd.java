@@ -31,17 +31,28 @@ public class MioPODCmd {
 	private static final String RANDOM_STR = "123456";
 	// handle
 	// GET 写入handle=49,响应数据handle=51
-	// POST 写入handle=54,响应数据handle=56
-	// PUSH 写入handle=59，响应数据handle=61
 	public static final int GET_WRITE_HANDLE = 49;
+	public static final String GET_WRITE_UUID = "0000a623-0000-1000-8000-00805f9b34fb";
+
 	public static final int GET_OPEN_NOTIFY_WRITE_HANDLE = 52;
 	public static final int GET_NOTIFY_HANDLE = 51;
+	public static final String GET_NOTIFY_UUID = "0000a620-0000-1000-8000-00805f9b34fb";
+
+	// POST 写入handle=54,响应数据handle=56
 	public static final int POST_WRITE_HANDLE = 54;
+	public static final String POST_WRITE_UUID = "0000a624-0000-1000-8000-00805f9b34fb";
+
 	public static final int POST_OPEN_NOTIFY_WRITE_HANDLE = 57;
 	public static final int POST_NOTIFY_HANDLE = 56;
+	public static final String POST_NOTIFY_UUID = "0000a621-0000-1000-8000-00805f9b34fb";
+
+	// PUSH 写入handle=59，响应数据handle=61
 	public static final int PUSH_WRITE_HANDLE = 59;
+	public static final String PUSH_WRITE_UUID = "0000a625-0000-1000-8000-00805f9b34fb";
+
 	public static final int PUSH_OPEN_NOTIFY_WRITE_HANDLE = 62;
 	public static final int PUSH_NOTIFY_HANDLE = 61;
+	public static final String PUSH_NOTIFY_UUID = "0000a622-0000-1000-8000-00805f9b34fb";
 	/**
 	 * 配对/验证/断开连接
 	 */
@@ -94,12 +105,23 @@ public class MioPODCmd {
 	 * @return 验证指令
 	 */
 	public static String identification(int sid) {
+		return identification(sid, RANDOM_STR);
+	}
+
+	/**
+	 * 验证指令，格式1
+	 * 
+	 * @param sid       会话ID，取值范围0~3
+	 * @param randomStr 随机数
+	 * @return 验证指令
+	 */
+	public static String identification(int sid, String randomStr) {
 		validateSid(sid);
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.MasterReq.Builder builder = MioPODPB.MasterReq
 				.newBuilder();
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request request = cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request.IDENTIFICATION;
 		builder.setRequest(request);
-		builder.setRandM(RANDOM_STR);
+		builder.setRandM(randomStr);
 		RequestOrAckData data = new RequestOrAckData();
 		data.setOid(PAIR_CMD);
 		data.setSid(sid);
@@ -115,12 +137,23 @@ public class MioPODCmd {
 	 * @return 配对指令
 	 */
 	public static String pair(int sid) {
+		return pair(sid, RANDOM_STR);
+	}
+
+	/**
+	 * 配对指令，格式1
+	 * 
+	 * @param sid       会话ID，取值范围0~3
+	 * @param randomStr 随机数
+	 * @return 配对指令
+	 */
+	public static String pair(int sid, String randomStr) {
 		validateSid(sid);
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.MasterReq.Builder builder = MioPODPB.MasterReq
 				.newBuilder();
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request request = cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request.PAIR;
 		builder.setRequest(request);
-		builder.setRandM(RANDOM_STR);
+		builder.setRandM(randomStr);
 		RequestOrAckData data = new RequestOrAckData();
 		data.setOid(PAIR_CMD);
 		data.setSid(sid);
@@ -136,12 +169,23 @@ public class MioPODCmd {
 	 * @return 断开连接指令
 	 */
 	public static String disconnect(int sid) {
+		return disconnect(sid, RANDOM_STR);
+	}
+
+	/**
+	 * 断开连接指令，格式1
+	 * 
+	 * @param sid       会话ID，取值范围0~3
+	 * @param randomStr 随机数
+	 * @return 断开连接指令
+	 */
+	public static String disconnect(int sid, String randomStr) {
 		validateSid(sid);
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.MasterReq.Builder builder = MioPODPB.MasterReq
 				.newBuilder();
 		cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request request = cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.Request.DISCONNECT;
 		builder.setRequest(request);
-		builder.setRandM(RANDOM_STR);
+		builder.setRandM(randomStr);
 		RequestOrAckData data = new RequestOrAckData();
 		data.setOid(PAIR_CMD);
 		data.setSid(sid);
@@ -178,6 +222,7 @@ public class MioPODCmd {
 
 	/**
 	 * 同步信息指令，格式2
+	 * 
 	 * @param sid 会话ID
 	 * @return 同步信息指令
 	 */
@@ -338,7 +383,8 @@ public class MioPODCmd {
 
 	/**
 	 * 震动提醒设置指令，格式2
-	 * @param sid 会话ID
+	 * 
+	 * @param sid    会话ID
 	 * @param enable 启用
 	 * @return 震动提醒设置指令
 	 */

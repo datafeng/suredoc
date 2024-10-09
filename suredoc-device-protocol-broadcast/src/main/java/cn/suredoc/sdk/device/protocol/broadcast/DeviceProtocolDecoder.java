@@ -198,22 +198,22 @@ class DeviceProtocolDecoder {
 		if (mode == 0 && cmdByteBuf.readableBytes() >= 6) {
 			// 前20秒绊绳次数
 			short frontTripWire = cmdByteBuf.readUnsignedByte();
-			result.setFrontTripWire(frontTripWire);
+			result.setFrontTripWire((int) frontTripWire);
 			// 前20秒跳绳个数
 			short frontNums = cmdByteBuf.readUnsignedByte();
-			result.setFrontNums(frontNums);
+			result.setFrontNums((int) frontNums);
 			// 中间20秒绊绳次数
 			short middleTripWire = cmdByteBuf.readUnsignedByte();
-			result.setMiddleTripWire(middleTripWire);
+			result.setMiddleTripWire((int) middleTripWire);
 			// 中间20秒跳绳个数
 			short middleNums = cmdByteBuf.readUnsignedByte();
-			result.setMiddleNums(middleNums);
+			result.setMiddleNums((int) middleNums);
 			// 最后20秒绊绳次数
 			short backTripWire = cmdByteBuf.readUnsignedByte();
-			result.setBackTripWire(backTripWire);
+			result.setBackTripWire((int) backTripWire);
 			// 最后20秒跳绳个数
 			short backNums = cmdByteBuf.readUnsignedByte();
-			result.setBackNums(backNums);
+			result.setBackNums((int) backNums);
 		}
 		return result;
 	}
@@ -305,7 +305,7 @@ class DeviceProtocolDecoder {
 				result.setHr(hr);
 				// 最大心率
 				short hrMax = cmdByteBuf.readUnsignedByte();
-				result.setHrMax(hrMax);
+				result.setHrMax((int) hrMax);
 				// 有效运动时间(秒)
 				int seconds = cmdByteBuf.readUnsignedShortLE();
 				result.setSeconds(seconds);
@@ -351,7 +351,7 @@ class DeviceProtocolDecoder {
 				result.setHr(hr);
 				// 最大心率
 				short hrMax = cmdByteBuf.readUnsignedByte();
-				result.setHrMax(hrMax);
+				result.setHrMax((int) hrMax);
 				// 有效运动时间(秒)
 				int seconds = cmdByteBuf.readUnsignedShortLE();
 				result.setSeconds(seconds);

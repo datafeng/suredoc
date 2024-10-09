@@ -27,14 +27,14 @@ public class HrRecordDto implements Serializable {
 	/**
 	 * 最大心率
 	 */
-	private int hrMax;
+	private Integer hrMax;
 	/**
 	 * 卡路里（千卡）
 	 */
-	private int calorie;
+	private Integer calorie;
 	/**
 	 * 有效运动时间(秒)
 	 */
-	private int seconds;
+	private Integer seconds;
 
 }

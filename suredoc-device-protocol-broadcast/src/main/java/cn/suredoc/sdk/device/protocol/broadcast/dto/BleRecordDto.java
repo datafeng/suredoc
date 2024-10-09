@@ -43,12 +43,4 @@ public class BleRecordDto implements Serializable {
 	 * 上传数据的基站是否可以用于连接蓝牙终端
 	 */
 	private boolean gatewayConnectable;
-//	/**
-//	 * 数据来源，tencent_iot,custom_mqtt
-//	 */
-//	private String from;
-//	/**
-//	 * 网关类型，cassia,easyway
-//	 */
-//	private String gatewayType;
 }

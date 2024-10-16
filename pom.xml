@@ -11,13 +11,13 @@
 	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
 
 	<properties>
-		<revision>2.0.3-SNAPSHOT</revision>
+		<revision>2.0.3</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-collections4.version>4.4</commons-collections4.version>
 		<commons-io.version>2.16.1</commons-io.version>
-		<lombok.version>1.18.32</lombok.version>
+		<lombok.version>1.18.34</lombok.version>
 		<netty.version>4.1.87.Final</netty.version>
 		<fastjson.version>1.2.83</fastjson.version>
 		<junit.version>5.10.2</junit.version>

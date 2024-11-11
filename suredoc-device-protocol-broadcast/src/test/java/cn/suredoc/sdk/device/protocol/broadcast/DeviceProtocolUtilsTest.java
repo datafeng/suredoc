@@ -98,6 +98,15 @@ public class DeviceProtocolUtilsTest {
 	}
 
 	@Test
+	public void testParseBleData6() {
+		String jsonString = "[{\"bdaddrs\":[{\"bdaddr\":\"FC:A0:00:00:00:06\",\"bdaddrType\":\"public\"}],\"rssi\":-37,\"evtType\":4,\"name\":\"JC-1\",\"scanData\":\"0201060302D0FF05094A432D310000000000000000000000000000\",\"adData\":\"1EFFFCA206000000A0FC036F9C316700000100000000000000000000000000\",\"timestamp\":\"2024-05-06 03:15:10.687 GMT\"}]";
+		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
+		System.out.println(JSON.toJSONString(bleData));
+		assertNotNull(bleData);
+		assertNotNull(bleData.getRopeList());
+	}
+
+	@Test
 	public void testParseBleDataMqtt1() {
 		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":599413,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"FC:A0:00:00:00:06\",\"bdaddrType\":\"public\"}],\"rssi\":-50,\"evtType\":4,\"name\":\"JC-1\",\"scanData\":\"1DFFFCA106000000A0FC003C002A8C9F6526001D00060003001D00000000\"}]}";
 		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);

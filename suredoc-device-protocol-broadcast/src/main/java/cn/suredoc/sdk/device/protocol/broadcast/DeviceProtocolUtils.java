@@ -310,12 +310,19 @@ public class DeviceProtocolUtils {
 		for (JSONObject ropeJson : jsonData) {
 			// 数据时间
 			Date time = parseTimestamp(ropeJson.getString("timestamp"), uploadTime);
+			// 扫描响应数据
 			String scanData = ropeJson.getString("scanData");
-			if (StringUtils.isEmpty(scanData)) {
+			// 广播数据
+			String adData = ropeJson.getString("adData");
+			if (StringUtils.isEmpty(scanData) && StringUtils.isEmpty(adData)) {
 				continue;
 			}
 			RopeRecordDto ropeData = DeviceProtocolDecoder.decodeRopeData(scanData);
 			if (ropeData == null) {
+				ropeData = DeviceProtocolDecoder.decodeRopeData(adData);
+				if (ropeData == null) {
+					continue;
+				}
 				continue;
 			}
 			// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：团队测试模式

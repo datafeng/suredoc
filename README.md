@@ -11,7 +11,7 @@
 <dependency>
     <groupId>cn.suredoc.sdk</groupId>
     <artifactId>suredoc-device-protocol-broadcast</artifactId>
-    <version>2.0.3</version>
+    <version>${最新版本}</version>
 </dependency>
 ```
 
@@ -21,7 +21,7 @@
 <dependency>
     <groupId>cn.suredoc.sdk</groupId>
     <artifactId>suredoc-device-protocol-di</artifactId>
-    <version>2.0.3</version>
+    <version>${最新版本}</version>
 </dependency>
 ```
 

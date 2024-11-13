@@ -324,11 +324,6 @@ public class DeviceProtocolUtils {
 					continue;
 				}
 			}
-			// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：团队测试模式
-			// 广播只处理倒计时跳与团队测试模式
-			if (ropeData.getMode() != 0 && ropeData.getMode() != 3) {
-				continue;
-			}
 			RopeRecordDetailDto dto = copy(ropeData, RopeRecordDetailDto.class);
 			dto.setTime(time);
 			Integer rssi = ropeJson.getInteger("rssi");

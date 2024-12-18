@@ -45,7 +45,9 @@ public class DiTask implements Serializable {
 
 		跳绳OTA(6),
 
-		手环OTA(7)
+		手环OTA(7),
+		
+		拉取跳绳数据(8)
 
 		;
 

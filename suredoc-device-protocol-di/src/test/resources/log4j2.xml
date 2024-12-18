@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration status="INFO" monitorInterval="30">
 	<properties>
-		<property name="pattern">%d %p [%t][%file:%line] %m%n</property>
+		<property name="pattern">%d %p [%file:%line] %m%n</property>
 	</properties>
 	<appenders>
 

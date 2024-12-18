@@ -1,6 +1,7 @@
 package cn.suredoc.sdk.device.protocol.cmd;
 
 import java.io.InputStream;
+import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -68,6 +69,11 @@ public class RopeCmd {
 	 */
 	public static final String ROPE_OLD_FILE_WRITE_CHARACTERISTIC_UUID = "00005632-55aa-efde-2323-985feabcd512";
 
+	/**
+	 * 跳绳数据通知通道
+	 */
+	public static final List<Integer> INDICATION_HANDLE_LIST = Arrays.asList(25, 29);
+
 	@Setter
 	@Getter
 	public static class OtaFileInfo {
@@ -78,6 +84,45 @@ public class RopeCmd {
 		private Integer fileSize;
 		private InputStream binFileInputStream;
 
+	}
+
+	/**
+	 * 计算校验码
+	 * 
+	 * @param bytes
+	 * @return
+	 */
+	public static int getVerifyCode(byte[] bytes) {
+		int verifyCode = 0;
+		String cmdHex = HexUtils.toHex(bytes);
+		for (int i = 0; i < bytes.length; i++) {
+			String v = cmdHex.substring(i * 2, i * 2 + 2);
+			int intv = Integer.valueOf(v, 16);
+			verifyCode += intv;
+		}
+		return verifyCode & 0xffff;
+	}
+
+	/**
+	 * 计算校验码
+	 * 
+	 * @param payload
+	 * @return
+	 */
+	public static int getVerifyCode(int cmd, byte[] payload) {
+		ByteBuf buf = null;
+		try {
+			buf = ByteBufUtils.getDefaultByteBuf();
+			buf.writeByte(cmd);
+			buf.writeShortLE(payload.length);
+			buf.writeBytes(payload);
+			byte[] bytes = ByteBufUtil.getBytes(buf);
+			return getVerifyCode(bytes);
+		} catch (Exception e) {
+			throw new RuntimeException("data is invalid");
+		} finally {
+			ByteBufUtils.release(buf);
+		}
 	}
 
 	/**
@@ -104,17 +149,10 @@ public class RopeCmd {
 			cmdByteBuf.writeShortLE(delay);
 
 			byte[] bytes = ByteBufUtil.getBytes(cmdByteBuf);
-			int verifyCode = 0;
-			String cmdHex = HexUtils.toHex(bytes);
-			for (int i = 0; i < bytes.length; i++) {
-				String v = cmdHex.substring(i * 2, i * 2 + 2);
-				int intv = Integer.valueOf(v, 16);
-				verifyCode += intv;
-			}
 			byteBuf = ByteBufUtils.getDefaultByteBuf();
 			byteBuf.writeByte(0xfc);
 			byteBuf.writeByte(0xa0);
-			byteBuf.writeShortLE(verifyCode & 0xffff);
+			byteBuf.writeShortLE(getVerifyCode(bytes));
 			byteBuf.writeBytes(bytes);
 			byte[] resultBytes = ByteBufUtil.getBytes(byteBuf);
 			return HexUtils.toHex(resultBytes);
@@ -189,6 +227,7 @@ public class RopeCmd {
 
 	/**
 	 * OTA 文件信息
+	 * 
 	 * @param zipFile 压缩包
 	 * @return OTA 文件信息
 	 */
@@ -227,7 +266,7 @@ public class RopeCmd {
 	/**
 	 * OTA 文件信息（0x02）
 	 * 
-	 * @param zipFile     压缩包
+	 * @param zipFile  压缩包
 	 * @param fileType OTA文件类型，0:应用文件，1：bootloader 文件
 	 * @param prnn     预留：0
 	 * @return OTA 文件信息（0x02）
@@ -444,6 +483,105 @@ public class RopeCmd {
 				throw new RuntimeException(e.getMessage());
 			} finally {
 				ByteBufUtils.release(cmdByteBuf);
+			}
+		}
+	}
+
+	/**
+	 * 跳绳链路层数据
+	 * 
+	 * @author grit
+	 *
+	 */
+	@Setter
+	@Getter
+	public static class RopeLinkLayerData implements Serializable {
+
+		private static final long serialVersionUID = 3186710149661630615L;
+		/**
+		 * 包头
+		 */
+		private Integer head;
+		/**
+		 * 协议版本
+		 */
+		private Integer protocolVersion;
+		/**
+		 * 校验码
+		 */
+		private Integer verifyCode;
+		/**
+		 * 命令字
+		 */
+		private Integer cmd;
+		/**
+		 * 帧序号
+		 */
+		private Integer seq;
+		/**
+		 * 数据长度
+		 */
+		private Integer length;
+		private byte[] payload;
+
+		/**
+		 * 十六进制字符串
+		 * 
+		 * @return 十六进制字符串
+		 */
+		public String toHex() {
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				if (this.getHead() != null) {
+					buf.writeByte(this.getHead());
+					buf.writeByte(this.getProtocolVersion());
+					buf.writeShortLE(this.getVerifyCode());
+					buf.writeShortLE(this.getLength());
+				} else {
+					buf.writeByte(this.getSeq());
+				}
+				if (this.getPayload() != null) {
+					buf.writeBytes(this.getPayload());
+				}
+				return ByteBufUtil.hexDump(buf);
+			} catch (Exception e) {
+				throw new RuntimeException("data is invalid");
+			} finally {
+				ByteBufUtils.release(buf);
+			}
+		}
+
+		public static RopeLinkLayerData parseFromHex(String hex) {
+			return parseFromByteArray(HexUtils.toByteArray(hex));
+		}
+
+		public static RopeLinkLayerData parseFromByteArray(byte[] byteArray) {
+			RopeLinkLayerData data = new RopeLinkLayerData();
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				buf.writeBytes(byteArray);
+				// 包头或帧序号
+				short headOrSeq = buf.readUnsignedByte();
+				// 包头
+				if (headOrSeq == 0xfc) {
+					data.setHead((int) headOrSeq);
+					data.setProtocolVersion((int) buf.readUnsignedByte());
+					data.setVerifyCode(buf.readUnsignedShortLE());
+					data.setCmd((int) buf.readUnsignedByte());
+					data.setLength(buf.readUnsignedShortLE());
+				} else {
+					data.setSeq((int) headOrSeq);
+				}
+				if (buf.readableBytes() > 0) {
+					data.setPayload(ByteBufUtil.getBytes(buf));
+				}
+				return data;
+			} catch (Exception e) {
+				throw new RuntimeException("data is invalid");
+			} finally {
+				ByteBufUtils.release(buf);
 			}
 		}
 	}

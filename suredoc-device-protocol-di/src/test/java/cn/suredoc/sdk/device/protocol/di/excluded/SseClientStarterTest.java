@@ -16,6 +16,7 @@ import com.alibaba.fastjson.JSONObject;
 
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
+import cn.suredoc.sdk.device.protocol.cmd.RopeCmd;
 import cn.suredoc.sdk.device.protocol.di.client.DIClient.DIClientType;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent.ConnectionState;
@@ -24,6 +25,7 @@ import cn.suredoc.sdk.device.protocol.di.event.GatewayStateEvent.GatewaySource;
 import cn.suredoc.sdk.device.protocol.di.event.GatewayStateEvent.State;
 import cn.suredoc.sdk.device.protocol.di.handle.MioBandHandler;
 import cn.suredoc.sdk.device.protocol.di.handle.MiopodHandler;
+import cn.suredoc.sdk.device.protocol.di.handle.RopeHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -38,6 +40,7 @@ public class SseClientStarterTest extends BaseDIClientTest {
 
 	private MioBandHandler mioBandHandler = new MioBandHandler();
 	private MiopodHandler miopodHandler = new MiopodHandler();
+	private RopeHandler ropeHandler = new RopeHandler();
 
 	/**
 	 * <b>启动SSE客户端</b><br>
@@ -210,21 +213,32 @@ public class SseClientStarterTest extends BaseDIClientTest {
 			}
 			break;
 		}
-		// 暂未用到
 		case "indication": {
 			// 基站MAC地址
-//			String ap = jsonObject.getString("ap");
-//			String device = jsonObject.getString("device");
-//			// 上传数据的基站MAC地址
-//			String gatewayMac = ap.replaceAll(":", "");
-//			// MIOPOD等蓝牙设备 MAC地址
-//			String mac = device.replaceAll(":", "");
-//			// 数据
-//			String value = jsonObject.getString("value");
-//			if (StringUtils.isEmpty(value)) {
-//				return;
-//			}
-//			int handle = jsonObject.getIntValue("handle");
+			String ap = jsonObject.getString("ap");
+			String device = jsonObject.getString("device");
+			// 上传数据的基站MAC地址
+			String gatewayMac = ap.replaceAll(":", "");
+			// MIOPOD等蓝牙设备 MAC地址
+			String mac = device.replaceAll(":", "");
+			// 数据
+			String value = jsonObject.getString("value");
+			if (StringUtils.isEmpty(value)) {
+				return;
+			}
+			int handle = jsonObject.getIntValue("handle");
+			if (RopeCmd.INDICATION_HANDLE_LIST.contains(handle)) {
+				// TODO 仅处理测试设备
+				if (StringUtils.equals(mac, ropeMac)) {
+					// 跳绳数据通知
+					try {
+						ropeHandler.handleRopeNotifyData(gatewayMac, mac, value);
+					} catch (Exception e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+				}
+			}
 			break;
 		}
 		case "error": {

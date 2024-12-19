@@ -47,7 +47,7 @@ public class RopeCmd {
 	/**
 	 * 跳绳 ==》基站 跳绳数据通知主通道
 	 */
-	public static final String ROPE_NOTIFY_CHARACTERISTIC_UUID = "0000ffd2-0000-1000-8000-00805f9b34fb";
+	public static final String ROPE_INDICATION_CHARACTERISTIC_UUID = "0000ffd2-0000-1000-8000-00805f9b34fb";
 	/**
 	 * 基站 ==》跳绳 文件传输协议控制命令通道
 	 */

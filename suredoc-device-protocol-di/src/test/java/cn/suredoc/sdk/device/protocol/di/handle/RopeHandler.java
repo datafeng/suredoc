@@ -46,7 +46,7 @@ public class RopeHandler extends ACService {
 	 */
 	public void onConnected(String gatewayMac, String mac) {
 		// 打开通知
-		Integer handle = diClient.getHandle(gatewayMac, mac, RopeCmd.ROPE_NOTIFY_CHARACTERISTIC_UUID);
+		Integer handle = diClient.getHandle(gatewayMac, mac, RopeCmd.ROPE_INDICATION_CHARACTERISTIC_UUID);
 		diClient.openIndication(gatewayMac, mac, handle + 1);
 	}
 

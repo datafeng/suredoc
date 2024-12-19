@@ -435,14 +435,6 @@ public class DIClient {
 		}
 		OtaFileInfo otaFileInfo = RopeCmd.getOtaFileInfo(otaFile);
 		IOUtils.closeQuietly(otaFile);
-		Integer mainNotifyHandle = this.getHandle(gatewayMac, mac, RopeCmd.ROPE_NOTIFY_CHARACTERISTIC_UUID);
-		if (mainNotifyHandle == null) {
-			return false;
-		}
-		boolean openNotify = this.openNotify(gatewayMac, mac, mainNotifyHandle + 1);
-		if (!openNotify) {
-			return false;
-		}
 		Integer notifyHandle = null;
 		Integer controlHandle = this.getHandle(gatewayMac, mac, RopeCmd.ROPE_CONTROL_WRITE_CHARACTERISTIC_UUID);
 		if (controlHandle == null) {

@@ -120,8 +120,6 @@ public class RopeCmdData {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		for (int i = 0; i < linkLayerDataList.size(); i++) {
 			RopeLinkLayerData linkLayerData = linkLayerDataList.get(i);
-			log.info("linkLayerData payload hex:" + HexUtils.toHex(linkLayerData.getPayload()));
-			log.info("linkLayerData hex:" + linkLayerData.toHex());
 			if (i == 0) {
 				ByteBuf buf = null;
 				try {

@@ -110,7 +110,7 @@ public class RopeCmdData {
 			}
 			return data;
 		} catch (Exception e) {
-			throw new RuntimeException("data is invalid");
+			throw new RuntimeException(e);
 		} finally {
 			ByteBufUtils.release(buf);
 		}

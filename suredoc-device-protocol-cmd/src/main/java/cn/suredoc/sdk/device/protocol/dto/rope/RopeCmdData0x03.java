@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cn.suredoc.sdk.device.protocol.base.utils.ByteBufUtils;
-import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import io.netty.buffer.ByteBuf;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,7 +26,6 @@ public class RopeCmdData0x03 extends RopeCmdData0x02 {
 		ByteBuf buf = null;
 		try {
 			buf = ByteBufUtils.getDefaultByteBuf();
-			log.info("cmdData payload hex:" + HexUtils.toHex(cmdData.getPayload()));
 			buf.writeBytes(cmdData.getPayload());
 			RopeCmdData0x03 data = new RopeCmdData0x03();
 			data.setHead(cmdData.getHead());

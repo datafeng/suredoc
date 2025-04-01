@@ -29,6 +29,7 @@ import lombok.Setter;
 public class MioPODCmd {
 	// 随机数
 	private static final String RANDOM_STR = "123456";
+	public static final String SERVICE_UUID = "0000a601-0000-1000-8000-00805f9b34fb";
 	// handle
 	// GET 写入handle=49,响应数据handle=51
 	public static final int GET_WRITE_HANDLE = 49;

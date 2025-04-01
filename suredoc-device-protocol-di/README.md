@@ -1,6 +1,6 @@
 # 蓝牙网关数据采集SDK
 
-## 单元测试
+## AC管理或本地蓝牙网关
 
 > 测试步骤
 
@@ -26,3 +26,11 @@
 - accessSecret：AC API访问密钥
 - gatewayMac：测试网关MAC地址
 - miobandMac：测试手环MAC地址
+
+## MQTT协议蓝牙网关
+
+> 测试步骤
+
+- 1、启动MQTT客户端：MqttTest#startMqttClient
+- 2、拉取心率带数据：MqttTest#pullMiopodData
+- 3、断开心率带连接：MqttTest#disconnectMiopod

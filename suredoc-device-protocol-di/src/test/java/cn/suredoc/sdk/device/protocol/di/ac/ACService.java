@@ -1,4 +1,4 @@
-package cn.suredoc.sdk.device.protocol.di;
+package cn.suredoc.sdk.device.protocol.di.ac;
 
 import java.util.Date;
 

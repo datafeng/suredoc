@@ -1,4 +1,4 @@
-package cn.suredoc.sdk.device.protocol.di.excluded;
+package cn.suredoc.sdk.device.protocol.di.ac.excluded;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
-import cn.suredoc.sdk.device.protocol.di.handle.MiopodHandler;
+import cn.suredoc.sdk.device.protocol.di.ac.handler.MiopodHandler;
 
 public class MiopodHandlerTest extends BaseDIClientTest {
 	MiopodHandler handler = new MiopodHandler();

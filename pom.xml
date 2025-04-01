@@ -11,7 +11,7 @@
 	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
 
 	<properties>
-		<revision>2.3.0</revision>
+		<revision>2.3.1-SNAPSHOT</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
@@ -27,6 +27,8 @@
 		<hutool.version>5.8.27</hutool.version>
 		<commons-compress.version>1.26.1</commons-compress.version>
 		<log4j.version>2.23.1</log4j.version>
+		<paho.version>1.2.5</paho.version>
+		<bcprov-jdk18on.version>1.79</bcprov-jdk18on.version>
 	</properties>
 
 	<licenses>
@@ -171,6 +173,18 @@
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-api</artifactId>
 				<version>${junit.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.paho</groupId>
+				<artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+				<version>${paho.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.bouncycastle</groupId>
+				<artifactId>bcprov-jdk18on</artifactId>
+				<version>${bcprov-jdk18on.version}</version>
 				<scope>test</scope>
 			</dependency>
 		</dependencies>

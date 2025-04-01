@@ -1,6 +1,6 @@
-package cn.suredoc.sdk.device.protocol.di.excluded;
+package cn.suredoc.sdk.device.protocol.di.ac.excluded;
 
-import cn.suredoc.sdk.device.protocol.di.ACService;
+import cn.suredoc.sdk.device.protocol.di.ac.ACService;
 
 public class BaseDIClientTest extends ACService {
 	// 网关MAC地址：示例：CC1BE0E318B0

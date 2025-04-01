@@ -1,9 +1,9 @@
-package cn.suredoc.sdk.device.protocol.di.excluded;
+package cn.suredoc.sdk.device.protocol.di.ac.excluded;
 
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 
-import cn.suredoc.sdk.device.protocol.di.handle.MioBandHandler;
+import cn.suredoc.sdk.device.protocol.di.ac.handler.MioBandHandler;
 
 /**
  * 手环指令测试

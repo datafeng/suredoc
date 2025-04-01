@@ -1,31 +1,41 @@
-package cn.suredoc.sdk.device.protocol.di.handle;
+package cn.suredoc.sdk.device.protocol.di.mqtt.handler;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.collections4.CollectionUtils;
+import javax.net.ssl.SSLSocketFactory;
+
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.eclipse.paho.mqttv5.client.MqttAsyncClient;
+import org.eclipse.paho.mqttv5.common.MqttMessage;
 
-import com.google.protobuf.InvalidProtocolBufferException;
+import com.alibaba.fastjson.JSONObject;
 
 import cn.hutool.core.util.HexUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
+import cn.suredoc.sdk.device.protocol.base.utils.MacUtils;
+import cn.suredoc.sdk.device.protocol.base.utils.UUIDUtils;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.RequestOrAckData;
-import cn.suredoc.sdk.device.protocol.di.ACService;
 import cn.suredoc.sdk.device.protocol.di.event.MioPODMessageEvent;
 import cn.suredoc.sdk.device.protocol.di.event.MioPODRequestOrAckEvent;
+import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
+import cn.suredoc.sdk.device.protocol.di.mqtt.BaseMqttTest;
+import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientConfig;
+import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientFactory;
+import cn.suredoc.sdk.device.protocol.di.mqtt.MqttUtils;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.DayStatistic;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.DeviceInfo;
@@ -41,15 +51,33 @@ import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.WorkoutStatistic;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 心率带手环数据处理
- * 
- * @author grit
- *
+ * 心率带数据处理
  */
 @Slf4j
-public class MiopodHandler extends ACService {
-	// blob数据块缓存 TODO cache
+public class MiopodHandler extends BaseMqttTest {
+	// blob数据块缓存 TODO use cache db
 	private static final Map<String, List<BlobData>> blobMap = Collections.synchronizedMap(new LinkedHashMap<>());
+	private MqttAsyncClient client;
+
+	public MiopodHandler() {
+		try {
+			SSLSocketFactory socketFactory = null;
+			if (StringUtils.isNoneBlank(caTruststoreFilePath, p12CertPath, truststorePassword, certPassword)) {
+				socketFactory = MqttUtils.getSocketFactory(caTruststoreFilePath, p12CertPath, truststorePassword,
+						certPassword);
+			}
+			MqttClientFactory mqttClientFactory = new MqttClientFactory();
+			MqttClientConfig clientConfig = new MqttClientConfig();
+			clientConfig.setBrokerUrl(mqttBrokerUrl);
+			clientConfig.setSocketFactory(socketFactory);
+			clientConfig.setClientId("test-" + System.currentTimeMillis());
+			clientConfig.setUserName(mqttUserName);
+			clientConfig.setPassword(mqttPassword);
+			client = mqttClientFactory.newClient(clientConfig);
+		} catch (Exception e) {
+			log.warn(e.getMessage());
+		}
+	}
 
 	/**
 	 * 查询缓存的blob数据块
@@ -97,18 +125,18 @@ public class MiopodHandler extends ACService {
 	/**
 	 * 处理未传输完成的blob数据块
 	 * 
-	 * @param ap       基站MAC
-	 * @param device   MIOPOD MAC
-	 * @param blobData 数据块
+	 * @param gatewayMac 基站MAC
+	 * @param mac        MIOPOD MAC
+	 * @param blobData   数据块
 	 */
-	private void handleUnFinishBlob(String ap, String device, BlobData blobData) {
+	private void handleUnFinishBlob(String gatewayMac, String mac, BlobData blobData) {
 		// 分段数据，第一包
 		if (blobData.isFirst()) {
-			addBlob(device, blobData.getSid(), blobData);
+			addBlob(mac, blobData.getSid(), blobData);
 			return;
 		}
 		// 分段数据，第N包（不含第一包和结尾的最后一包）
-		List<BlobData> list = getCachedBlobList(device, blobData.getSid());
+		List<BlobData> list = getCachedBlobList(mac, blobData.getSid());
 		if (CollectionUtils.isEmpty(list)) {
 			// 异常终止
 			return;
@@ -121,14 +149,14 @@ public class MiopodHandler extends ACService {
 		}
 		BlobData latest = list.get(list.size() - 1);
 		if (blobData.getSeq() == latest.getSeq() + 1) {
-			addBlob(device, blobData.getSid(), blobData);
+			addBlob(mac, blobData.getSid(), blobData);
 			// 每接收5条反馈一次
 			if (blobData.getSeq() % 5 == 0) {
-				success(firstBlobData.getOid(), blobData.getSid(), blobData.getSeq(), ap, device);
+				success(firstBlobData.getOid(), blobData.getSid(), blobData.getSeq(), gatewayMac, mac);
 			}
 		} else if (blobData.getSeq() > latest.getSeq() + 1) {
 			// 丢包，异常终止
-			error(firstBlobData.getOid(), blobData.getSid(), ap, device);
+			error(firstBlobData.getOid(), blobData.getSid(), gatewayMac, mac);
 			return;
 		} else {
 			// 设备重传已经传过的数据，跳过，等待传输未传输过的数据
@@ -138,46 +166,13 @@ public class MiopodHandler extends ACService {
 	}
 
 	/**
-	 * 处理PUSH或GET通知的数据
-	 * 
-	 * @param gatewayMac 基站MAC
-	 * @param mac        MIOPOD MAC
-	 * @param value      十六进制数据
-	 */
-	public void handleMioPodPushOrGetNotifyData(String gatewayMac, String mac, String value) {
-		this.handleBlob(gatewayMac, mac, value);
-	}
-
-	/**
-	 * 处理POST通知的数据
-	 * 
-	 * @param gatewayMac 基站MAC
-	 * @param mac        MIOPOD MAC
-	 * @param value      十六进制数据
-	 */
-	public void handleMioPodPostNotifyData(String gatewayMac, String mac, String value) {
-		// 下发的数据反馈状态
-		RequestOrAckData requestBlob = RequestOrAckData.parseFromHex(value);
-		if (requestBlob == null) {
-			return;
-		}
-		log.info("格式1数据：" + JsonUtils.toJson(requestBlob));
-		MioPODRequestOrAckEvent message = new MioPODRequestOrAckEvent();
-		message.setData(requestBlob);
-		message.setGatewayMac(gatewayMac);
-		message.setMac(mac);
-		message.setTime(System.currentTimeMillis());
-		// TODO
-	}
-
-	/**
 	 * 处理blob数据
 	 * 
-	 * @param ap
-	 * @param device
+	 * @param gatewayMac
+	 * @param mac
 	 * @param value
 	 */
-	public void handleBlob(String ap, String device, String value) {
+	public void handleBlob(String gatewayMac, String mac, String value) {
 		// blob
 		BlobData blobData = BlobData.parseFromHex(value);
 		if (blobData == null) {
@@ -186,21 +181,25 @@ public class MiopodHandler extends ACService {
 		log.info(JsonUtils.toJson(blobData));
 		if (!blobData.isFinish()) {
 			// 分段数据，第一包
-			handleUnFinishBlob(ap, device, blobData);
+			handleUnFinishBlob(gatewayMac, mac, blobData);
 			return;
 		}
 		// 处理传输完成的blob数据块
-		handleFinishBlob(ap, device, blobData);
+		try {
+			handleFinishBlob(gatewayMac, mac, blobData);
+		} catch (Exception e) {
+			log.warn(e.getMessage());
+		}
 	}
 
 	/**
 	 * 处理传输完成的blob数据块
 	 * 
-	 * @param ap       基站MAC
-	 * @param device   MIOPOD MAC
-	 * @param blobData 数据块
+	 * @param gateway   基站MAC
+	 * @param miopodMac MIOPOD MAC
+	 * @param blobData  数据块
 	 */
-	private void handleFinishBlob(String ap, String device, BlobData blobData) {
+	private void handleFinishBlob(String gateway, String miopodMac, BlobData blobData) {
 		// 数据块传输完成
 		byte[] bytes = null;
 		int oid = 0;
@@ -212,16 +211,18 @@ public class MiopodHandler extends ACService {
 			oid = blobData.getOid();
 		} else {
 			// 缓存的数据块
-			List<BlobData> list = getCachedBlobList(device, blobData.getSid());
+			List<BlobData> list = getCachedBlobList(miopodMac, blobData.getSid());
 			// 未收到前面的包
 			if (CollectionUtils.isEmpty(list)) {
 				// 异常终止
+				log.warn("未收到前面的包");
 				return;
 			}
 			BlobData firstBlobData = list.get(0);
 			// 未收到第一包
 			if (firstBlobData.getOid() == 0) {
 				// 异常终止
+				log.warn("未收到第一包");
 				return;
 			}
 			oid = firstBlobData.getOid();
@@ -235,9 +236,9 @@ public class MiopodHandler extends ACService {
 				}
 				bos.flush();
 				// 接收数据块完成，清理缓存
-				clearCachedBlobList(device, blobData.getSid());
+				clearCachedBlobList(miopodMac, blobData.getSid());
 				bytes = bos.toByteArray();
-			} catch (IOException e) {
+			} catch (Exception e) {
 				log.warn(e.getMessage());
 			} finally {
 				IOUtils.closeQuietly(bos);
@@ -246,32 +247,34 @@ public class MiopodHandler extends ACService {
 
 		String hex = HexUtils.toHex(bytes);
 		log.debug("hex:" + hex);
-		// miopod mac
-		String mac = device.replaceAll(":", "");
-		// 上传数据的基站MAC地址
-		String gatewayMac = ap.replaceAll(":", "");
-		// validate crc16
-		byte[] blogBytes = Arrays.copyOf(bytes, bytes.length - 2);
-		// validate crc16
-		byte[] crc16Arr = Arrays.copyOfRange(bytes, bytes.length - 2, bytes.length);
-		// 小端，倒序
-		ArrayUtils.reverse(crc16Arr);
-		long crc16InData = HexUtil.hexToLong(HexUtil.encodeHexStr(crc16Arr));
-		long crc16 = MioPODCmd.crc16(blogBytes);
-		if (crc16 != crc16InData) {
-			log.warn("invalid crc16 in data:" + crc16InData + ",crc16:" + crc16);
-			error(oid, blobData.getSid(), gatewayMac, mac);
-			// 断开连接
-			diClient.disconnectBleDevice(gatewayMac, mac);
+		byte[] blogBytes = null;
+		try {
+			blogBytes = Arrays.copyOf(bytes, bytes.length - 2);
+			// validate crc16
+			byte[] crc16Arr = Arrays.copyOfRange(bytes, bytes.length - 2, bytes.length);
+			// 小端，倒序
+			ArrayUtils.reverse(crc16Arr);
+			long crc16InData = HexUtil.hexToLong(HexUtil.encodeHexStr(crc16Arr));
+			long crc16 = MioPODCmd.crc16(blogBytes);
+			if (crc16 != crc16InData) {
+				log.warn("invalid crc16 in data:" + crc16InData + ",crc16:" + crc16);
+				error(oid, blobData.getSid(), gateway, miopodMac);
+				return;
+			}
+		} catch (Exception e) {
+			log.warn(e.getMessage());
 			return;
 		}
-
+		// miopod mac
+		String mac = miopodMac.replaceAll(":", "");
+		// 上传数据的基站MAC地址
+		String gatewayMac = gateway.replaceAll(":", "");
 		MioPODMessageEvent miopodMessage = new MioPODMessageEvent();
 		miopodMessage.setGatewayMac(gatewayMac);
 		miopodMessage.setMac(mac);
 		miopodMessage.setTime(System.currentTimeMillis());
 		miopodMessage.setMiopodCmd(oid);
-		miopodMessage.setData(bytes);
+		miopodMessage.setData(blogBytes);
 		// 给MIOPOD的响应数据
 		String response = null;
 		try {
@@ -286,17 +289,20 @@ public class MiopodHandler extends ACService {
 			case MioPODCmd.REAL_TIME_DATA_CMD: {
 				// 实时心率
 				RealTimeData record = MioPODPB.RealTimeData.parseFrom(blogBytes);
+				// 是否处于充电状态
+				boolean charging = (MioPODPB.StatusBitsMask.STATUS_BITS_MASK_CHARGING_VALUE
+						& record.getSystemStatusBits()) == MioPODPB.StatusBitsMask.STATUS_BITS_MASK_CHARGING_VALUE;
 				// 是否处于暂停状态
 				boolean paused = (MioPODPB.StatusBitsMask.STATUS_BITS_MASK_PAUSED_VALUE
 						& record.getSystemStatusBits()) == MioPODPB.StatusBitsMask.STATUS_BITS_MASK_PAUSED_VALUE;
 				// 是否处于运动中
 				boolean workout = (MioPODPB.StatusBitsMask.STATUS_BITS_MASK_WROKOUT_VALUE
 						& record.getSystemStatusBits()) == MioPODPB.StatusBitsMask.STATUS_BITS_MASK_WROKOUT_VALUE;
-				log.info("实时心率：" + record.getHeartRate() + "，状态" + record.getSystemStatusBits() + "，是否暂停中：" + paused
-						+ "，是否运动中：" + workout + ",电量：" + record.getBatteryPercent() + ",当天总步数：" + record.getTotalSteps()
-						+ ",当天总卡路里：" + record.getTotalCalorie() + ",当前步频：" + record.getRunCadence() + ",当前workout时长："
-						+ record.getWorkoutTime() + ",有效workout时长：" + record.getValidWorkoutTime() + ",当前workout卡路里："
-						+ record.getWorkoutCalorie());
+				log.info("实时心率：" + record.getHeartRate() + "，状态" + record.getSystemStatusBits() + "，是否充电中：" + charging
+						+ "，是否暂停中：" + paused + "，是否运动中：" + workout + ",电量：" + record.getBatteryPercent() + ",当天总步数："
+						+ record.getTotalSteps() + ",当天总卡路里：" + record.getTotalCalorie() + ",当前步频："
+						+ record.getRunCadence() + ",当前workout时长：" + record.getWorkoutTime() + ",有效workout时长："
+						+ record.getValidWorkoutTime() + ",当前workout卡路里：" + record.getWorkoutCalorie());
 				break;
 			}
 			case MioPODCmd.RESTING_DATA_CMD: {
@@ -382,16 +388,31 @@ public class MiopodHandler extends ACService {
 			}
 			}
 
-		} catch (InvalidProtocolBufferException e) {
-			log.warn(JsonUtils.toJson(e));
+		} catch (Exception e) {
+			log.warn(e.getMessage());
 			miopodMessage.setData(null);
 		}
-		if (miopodMessage.getData() != null) {
-			if (!StringUtils.isEmpty(response)) {
-				String responseMessage = response;
-				boolean writeResponse = diClient.writeHex(ap, device, MioPODCmd.PUSH_WRITE_HANDLE, responseMessage);
-				log.debug("write success response:" + responseMessage + "->" + writeResponse);
-			}
+		if (!StringUtils.isEmpty(response)) {
+			publishResponse(response, gateway, miopodMac);
+		}
+	}
+
+	private void publishResponse(String response, String gatewayMac, String device) {
+		try {
+			GatewayMqttMessage mqttMessage = new GatewayMqttMessage();
+			mqttMessage.setGateway(MacUtils.convertMac(gatewayMac));
+			mqttMessage.setAction("api");
+			mqttMessage.setId(UUIDUtils.uuid());
+			JSONObject jsonData = new JSONObject();
+			jsonData.put("method", "GET");
+			jsonData.put("url", "/gatt/nodes/" + MacUtils.convertMac(device) + "/services/" + MioPODCmd.SERVICE_UUID
+					+ "/characteristics/" + MioPODCmd.PUSH_WRITE_UUID + "/value/" + response + "?noresponse=0");
+			mqttMessage.setData(jsonData);
+			mqttMessage.setTimestamp(System.currentTimeMillis());
+			client.publish("down/" + MacUtils.convertMac(gatewayMac) + "/api",
+					new MqttMessage(JsonUtils.toJson(mqttMessage).getBytes("UTF-8")));
+		} catch (Exception e) {
+			log.warn(e.getMessage());
 		}
 	}
 
@@ -413,31 +434,30 @@ public class MiopodHandler extends ACService {
 		return requestBlobData.toHex();
 	}
 
-	private void success(int oid, int sid, int seq, String ap, String device) {
+	private void success(int oid, int sid, int seq, String gatewayMac, String device) {
 		// 反馈
 		try {
 			String response = successResponse(oid, sid, seq);
-			boolean writeResponse = diClient.writeHex(ap, device, MioPODCmd.PUSH_WRITE_HANDLE, response);
-			log.debug("write success response:" + response + "->" + writeResponse);
+			publishResponse(response, gatewayMac, device);
 		} catch (Exception e) {
 			log.warn(e.getMessage());
 			return;
 		}
 	}
 
-	private void error(int oid, int sid, String ap, String device) {
+	private void error(int oid, int sid, String gatewayMac, String device) {
 		// 清除缓存
 		clearCachedBlobList(device, sid);
 		// 反馈
 		try {
+			log.warn("error");
 			RequestOrAckData requestBlobData = new RequestOrAckData();
 			requestBlobData.setOid(oid);
 			requestBlobData.setSid(sid);
 			requestBlobData.setStatus(RequestOrAckData.ERROR_STATUS);
 			requestBlobData.setCode(3);// 错误码
 			String response = requestBlobData.toHex();
-			boolean writeResponse = diClient.writeHex(ap, device, MioPODCmd.PUSH_WRITE_HANDLE, response);
-			log.debug("write error response:" + response + "->" + writeResponse);
+			publishResponse(response, gatewayMac, device);
 		} catch (Exception e) {
 			log.warn(e.getMessage());
 			return;
@@ -446,6 +466,84 @@ public class MiopodHandler extends ACService {
 
 	public String formatUtc(int utc) {
 		return DateFormatUtils.format(Long.valueOf(utc) * 1000, "yyyy-MM-dd HH:mm:ss");
+	}
+
+	/**
+	 * 处理PUSH或GET通知的数据
+	 * 
+	 * @param gatewayMac 基站MAC
+	 * @param mac        MIOPOD MAC
+	 * @param value      十六进制数据
+	 */
+	public void handleMioPodPushOrGetNotifyData(String gatewayMac, String mac, String value) {
+		this.handleBlob(gatewayMac, mac, value);
+	}
+
+	/**
+	 * 处理POST通知的数据
+	 * 
+	 * @param gatewayMac 基站MAC
+	 * @param mac        MIOPOD MAC
+	 * @param value      十六进制数据
+	 */
+	public void handleMioPodPostNotifyData(String gatewayMac, String mac, String value) {
+		// 下发的数据反馈状态
+		RequestOrAckData requestBlob = RequestOrAckData.parseFromHex(value);
+		if (requestBlob == null) {
+			return;
+		}
+		log.debug(JsonUtils.toJson(requestBlob));
+		MioPODRequestOrAckEvent message = new MioPODRequestOrAckEvent();
+		message.setData(requestBlob);
+		message.setGatewayMac(gatewayMac);
+		message.setMac(mac);
+		message.setTime(System.currentTimeMillis());
+		this.handleMioPODRequestOrAckMessage(message);
+	}
+
+	/**
+	 * 处理MIOPOD请求或响应数据
+	 *
+	 * @param message
+	 */
+	public void handleMioPODRequestOrAckMessage(MioPODRequestOrAckEvent message) {
+		// TODO
+	}
+
+	/**
+	 * 心跳响应
+	 * 
+	 * @param gatewayMac
+	 * @param id
+	 * @return
+	 */
+	public boolean publishHeartBeatReplyAction(String gatewayMac, String id) {
+		GatewayMqttMessage mqttMessage = new GatewayMqttMessage();
+		mqttMessage.setGateway(MacUtils.convertMac(gatewayMac));
+		mqttMessage.setAction("heartbeat_reply");
+		mqttMessage.setId(id);
+		mqttMessage.setData(new JSONObject());
+		mqttMessage.setTimestamp(System.currentTimeMillis());
+		try {
+			client.publish("down/" + MacUtils.convertMac(gatewayMac) + "/heartbeat_reply",
+					new MqttMessage(JsonUtils.toJson(mqttMessage).getBytes("UTF-8")));
+		} catch (Exception e) {
+			log.warn(e.getMessage());
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * 连接mioPOD
+	 * 
+	 * @param gatewayMac 网关MAC
+	 * @param mac        miopOD MAC
+	 */
+	public boolean connectMioPOD(String gatewayMac, String mac) {
+		Map<String, Object> options = new HashMap<>();
+		options.put("type", "random");
+		return connectBleDevice(gatewayMac, mac, options);
 	}
 
 }

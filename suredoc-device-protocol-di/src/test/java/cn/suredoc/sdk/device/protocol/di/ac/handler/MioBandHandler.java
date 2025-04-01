@@ -1,4 +1,4 @@
-package cn.suredoc.sdk.device.protocol.di.handle;
+package cn.suredoc.sdk.device.protocol.di.ac.handler;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -32,7 +32,7 @@ import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.FileHeader;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.FileType;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.LinkLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData;
-import cn.suredoc.sdk.device.protocol.di.ACService;
+import cn.suredoc.sdk.device.protocol.di.ac.ACService;
 import cn.suredoc.sdk.device.protocol.di.model.FileSendTask;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.ActiveDataPacket_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.ConnectNegotiationParm_t;

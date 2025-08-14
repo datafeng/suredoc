@@ -262,100 +262,105 @@ class DeviceProtocolDecoder {
 		if (StringUtils.isEmpty(data)) {
 			return null;
 		}
-		if (data.length() < 50 || !data.startsWith("020106")) {
+		if (data.length() < 6) {
 			return null;
 		}
 		ByteBuf cmdByteBuf = null;
 		try {
 			cmdByteBuf = getDefaultByteBuf();
 			cmdByteBuf.writeBytes(toByteArray(data));
-			cmdByteBuf.readByte();
-			cmdByteBuf.readShort();
-			byte dataLength = cmdByteBuf.readByte();
-
-			/**
-			 * 旧版数据包： 0201060FFF6000EFB840F44F172600517A1300050300AC00A5 <br>
-			 * 旧版数据包格式 这三项数据将存放于广播数据中厂商指定数据中 <br>
-			 * 格式为如下，包含两个字节的低字节在前 <br>
-			 * 内存示例 数据类型 数据定义 <br>
-			 * FF u8 厂商指定数据类型 <br>
-			 * 0060 u16 厂商id <br>
-			 * EFB840F44F17 mac mac地址 <br>
-			 * 0026 u16 卡路里 千卡 <br>
-			 * 51 u8 实时心率 <br>
-			 * 7A u8 最大心率 <br>
-			 * 0013 u16 有效运动时长
-			 */
-			HrRecordDto result = new HrRecordDto();
-			if (15 == dataLength) {
-				// dataType
-				cmdByteBuf.readByte();
-				// manufacturerId
-				cmdByteBuf.readShortLE();
-				// mac
-				byte[] macArr = new byte[6];
-				cmdByteBuf.readBytes(macArr);
-				String mac = toHex(macArr).toUpperCase();
-				result.setMac(mac);
-				// 卡路里
-				int cal = cmdByteBuf.readUnsignedShortLE();
-				result.setCalorie(cal);
-				// 实时心率
-				short hr = cmdByteBuf.readUnsignedByte();
-				result.setHr(hr);
-				// 最大心率
-				short hrMax = cmdByteBuf.readUnsignedByte();
-				result.setHrMax((int) hrMax);
-				// 有效运动时间(秒)
-				int seconds = cmdByteBuf.readUnsignedShortLE();
-				result.setSeconds(seconds);
-				return result;
-			} else if (dataLength == 13) {
+			while (cmdByteBuf.readableBytes() > 0) {
+				short dataLength = cmdByteBuf.readUnsignedByte();
+				if (cmdByteBuf.readableBytes() < dataLength) {
+					// 数据异常
+					return null;
+				}
+				short dataType = cmdByteBuf.readUnsignedByte();
+				if (dataType != 0xff) {
+					cmdByteBuf.skipBytes(dataLength - 1);
+					continue;
+				}
+				// 厂商数据
 				/**
-				 * 加设备名数据包-有UUID，无厂商ID
-				 * 0201060DFFEFB840F44F173A005E77000009094D696F2042616E64030300AC <br>
-				 * 02 长度<br>
-				 * 01 数据类型：Flags <br>
-				 * 06 flag<br>
-				 * 
-				 * 0D 长度 <br>
-				 * FF 数据类型：厂商数据 <br>
-				 * EFB840F44F17 6字节 mac地址<br>
-				 * 3A00 2字节 卡路里 单位千卡（小端）：58 <br>
-				 * 5E 1字节 实时心率：94 <br>
-				 * 77 1字节 最大心率：119 <br>
-				 * 0000 2字节 有效运动时长（小端）0<br>
-				 * 
-				 * 设备名称 09 <br>
-				 * 长度 09 <br>
-				 * 数据类型：设备名 <br>
-				 * 4D696F2042616E64 设备名：Mio Band<br>
-				 * 
-				 * UUID 03 <br>
-				 * 长度 03 <br>
-				 * 数据类型：UUID <br>
-				 * 00AC UUID
+				 * 旧版数据包： 0201060FFF6000EFB840F44F172600517A1300050300AC00A5 <br>
+				 * 旧版数据包格式 这三项数据将存放于广播数据中厂商指定数据中 <br>
+				 * 格式为如下，包含两个字节的低字节在前 <br>
+				 * 内存示例 数据类型 数据定义 <br>
+				 * FF u8 厂商指定数据类型 <br>
+				 * 0060 u16 厂商id <br>
+				 * EFB840F44F17 mac mac地址 <br>
+				 * 0026 u16 卡路里 千卡 <br>
+				 * 51 u8 实时心率 <br>
+				 * 7A u8 最大心率 <br>
+				 * 0013 u16 有效运动时长
 				 */
-				// dataType
-				cmdByteBuf.readByte();
-				// mac
-				byte[] macArr = new byte[6];
-				cmdByteBuf.readBytes(macArr);
-				String mac = toHex(macArr).toUpperCase();
-				result.setMac(mac);
-				// 卡路里
-				int cal = cmdByteBuf.readUnsignedShortLE();
-				result.setCalorie(cal);
-				// 实时心率
-				short hr = cmdByteBuf.readUnsignedByte();
-				result.setHr(hr);
-				// 最大心率
-				short hrMax = cmdByteBuf.readUnsignedByte();
-				result.setHrMax((int) hrMax);
-				// 有效运动时间(秒)
-				int seconds = cmdByteBuf.readUnsignedShortLE();
-				result.setSeconds(seconds);
-				return result;
+				HrRecordDto result = new HrRecordDto();
+				if (dataLength == 0x0f) {
+					// manufacturerId
+					cmdByteBuf.readShortLE();
+					// mac
+					byte[] macArr = new byte[6];
+					cmdByteBuf.readBytes(macArr);
+					String mac = toHex(macArr).toUpperCase();
+					result.setMac(mac);
+					// 卡路里
+					int cal = cmdByteBuf.readUnsignedShortLE();
+					result.setCalorie(cal);
+					// 实时心率
+					short hr = cmdByteBuf.readUnsignedByte();
+					result.setHr(hr);
+					// 最大心率
+					short hrMax = cmdByteBuf.readUnsignedByte();
+					result.setHrMax((int) hrMax);
+					// 有效运动时间(秒)
+					int seconds = cmdByteBuf.readUnsignedShortLE();
+					result.setSeconds(seconds);
+					return result;
+				} else if (dataLength == 0x0d) {
+					/**
+					 * 加设备名数据包-有UUID，无厂商ID
+					 * 0201060DFFEFB840F44F173A005E77000009094D696F2042616E64030300AC <br>
+					 * 02 长度<br>
+					 * 01 数据类型：Flags <br>
+					 * 06 flag<br>
+					 * 
+					 * 0D 长度 <br>
+					 * FF 数据类型：厂商数据 <br>
+					 * EFB840F44F17 6字节 mac地址<br>
+					 * 3A00 2字节 卡路里 单位千卡（小端）：58 <br>
+					 * 5E 1字节 实时心率：94 <br>
+					 * 77 1字节 最大心率：119 <br>
+					 * 0000 2字节 有效运动时长（小端）0<br>
+					 * 
+					 * 设备名称 09 <br>
+					 * 长度 09 <br>
+					 * 数据类型：设备名 <br>
+					 * 4D696F2042616E64 设备名：Mio Band<br>
+					 * 
+					 * UUID 03 <br>
+					 * 长度 03 <br>
+					 * 数据类型：UUID <br>
+					 * 00AC UUID
+					 */
+					// mac
+					byte[] macArr = new byte[6];
+					cmdByteBuf.readBytes(macArr);
+					String mac = toHex(macArr).toUpperCase();
+					result.setMac(mac);
+					// 卡路里
+					int cal = cmdByteBuf.readUnsignedShortLE();
+					result.setCalorie(cal);
+					// 实时心率
+					short hr = cmdByteBuf.readUnsignedByte();
+					result.setHr(hr);
+					// 最大心率
+					short hrMax = cmdByteBuf.readUnsignedByte();
+					result.setHrMax((int) hrMax);
+					// 有效运动时间(秒)
+					int seconds = cmdByteBuf.readUnsignedShortLE();
+					result.setSeconds(seconds);
+					return result;
+				}
 			}
 			return null;
 		} catch (Exception e) {

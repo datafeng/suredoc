@@ -157,4 +157,25 @@ public class DeviceProtocolUtilsTest {
 		assertNotNull(bleData.getHrList());
 	}
 
+	@Test
+	public void testParseSuredocBleDataMqtt() {
+		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":516087,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"C3:29:05:02:06:21\",\"bdaddrType\":\"random\"}],\"rssi\":-44,\"evtType\":3,\"name\":\"Mio Band\",\"adData\":\"0DFFC3290502062154004C5E0000\"}]}";
+		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
+		System.out.println(JSON.toJSONString(bleData));
+		assertNotNull(bleData);
+		assertNotNull(bleData.getGatewayMac());
+		assertNotNull(bleData.getUploadTime());
+		assertNotNull(bleData.getHrList());
+	}
+	@Test
+	public void testParseSuredocBleDataMqtt2() {
+		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":516087,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"F2927DC24365\",\"bdaddrType\":\"random\"}],\"rssi\":-44,\"evtType\":3,\"name\":\"Mio Band\",\"adData\":\"07FFF2927DC24365\"}]}";
+		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
+		System.out.println(JSON.toJSONString(bleData));
+		assertNotNull(bleData);
+		assertNotNull(bleData.getGatewayMac());
+		assertNotNull(bleData.getUploadTime());
+		assertNotNull(bleData.getHrList());
+	}
+
 }

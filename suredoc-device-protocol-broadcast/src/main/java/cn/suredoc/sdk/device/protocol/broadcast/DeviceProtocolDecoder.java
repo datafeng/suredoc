@@ -369,6 +369,66 @@ class DeviceProtocolDecoder {
 			release(cmdByteBuf);
 		}
 	}
+	/**
+	 * HW805心率带广播数据解析
+	 */
+	public static HrRecordDto decodeHW805Record(String data) {
+		if (StringUtils.isEmpty(data)) {
+			return null;
+		}
+		if (data.length() < 6) {
+			return null;
+		}
+		ByteBuf cmdByteBuf = null;
+		try {
+			cmdByteBuf = getDefaultByteBuf();
+			cmdByteBuf.writeBytes(toByteArray(data));
+			while (cmdByteBuf.readableBytes() > 0) {
+				short dataLength = cmdByteBuf.readUnsignedByte();
+				if (cmdByteBuf.readableBytes() < dataLength) {
+					// 数据异常
+					return null;
+				}
+				short dataType = cmdByteBuf.readUnsignedByte();
+				if (dataType != 0xff) {
+					cmdByteBuf.skipBytes(dataLength - 1);
+					continue;
+				}
+				// 厂商数据
+				HrRecordDto result = new HrRecordDto();
+				if (dataLength == 0x07) {
+					/**
+					 * 0E0948573830352D3036363139313202010603030D1807FF00002C77645F <br>
+					 * 
+					 * 07 长度 <br>
+					 * FF 数据类型：厂商数据 <br>
+					 * 00002C 3字节 步数（大端）：44 <br>
+					 * 77 1字节 节奏：119 <br>
+					 * 64 1字节 电量：100 <br>
+					 * 5F 1字节 心率：95 <br>
+					 */
+					// 步数
+					int steps = cmdByteBuf.readUnsignedMedium();
+					result.setSteps(steps);
+					// 节奏
+					short cadence = cmdByteBuf.readUnsignedByte();
+					result.setCadence((int)cadence);
+					// 电量
+					short battery = cmdByteBuf.readUnsignedByte();
+					result.setBattery((int)battery);
+					// 心率
+					short hr = cmdByteBuf.readUnsignedByte();
+					result.setHr(hr);
+					return result;
+				}
+			}
+			return null;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		} finally {
+			release(cmdByteBuf);
+		}
+	}
 
 	/**
 	 * 获取广播名

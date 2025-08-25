@@ -31,6 +31,7 @@ public class DeviceProtocolUtils {
 	public static final String DEFAULT_MIOBAND_NAME_REGEX = "Mio .*";
 	public static final String DEFAULT_ROPE_NAME_REGEX = "JC-.*";
 	public static final String DEFAULT_MIOPOD_NAME_REGEX = "mioPOD .*";
+	public static final String DEFAULT_HW805_NAME_REGEX = "HW805-.*";
 
 	/**
 	 * 解析广播数据
@@ -123,6 +124,8 @@ public class DeviceProtocolUtils {
 		List<HrRecordDetailDto> hrList = new ArrayList<>();
 		// 心率带数据
 		List<HrRecordDetailDto> miopodHrList = new ArrayList<>();
+		// HW805心率带数据
+		List<HrRecordDetailDto> hw805HrList = new ArrayList<>();
 		// 跳绳数据
 		List<RopeRecordDetailDto> ropeList = new ArrayList<>();
 
@@ -138,6 +141,9 @@ public class DeviceProtocolUtils {
 			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getRopeList())) {
 				ropeList.addAll(dealDeviceClassData.getRopeList());
 			}
+			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getHw805HrList())) {
+				hw805HrList.addAll(dealDeviceClassData.getHw805HrList());
+			}
 		});
 		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(miopodHrList)
 				&& CollectionUtils.isEmpty(ropeList)) {
@@ -147,6 +153,7 @@ public class DeviceProtocolUtils {
 		result.setHrList(hrList);
 		result.setRopeList(ropeList);
 		result.setMiopodHrList(miopodHrList);
+		result.setHw805HrList(hw805HrList);
 		result.setUploadTime(uploadTime);
 		result.setGatewayMac(gatewayMac);
 		result.setGatewayConnectable(true);
@@ -174,28 +181,33 @@ public class DeviceProtocolUtils {
 		// 手环数据
 		List<HrRecordDetailDto> bandDataList;
 		// 跳绳数据
-		List<RopeRecordDetailDto> ropeDataList = null;
+		List<RopeRecordDetailDto> ropeList = null;
 
 		// 心率带数据
-		List<HrRecordDetailDto> mioPodDataList = new ArrayList<>();
+		List<HrRecordDetailDto> miopodHrList = new ArrayList<>();
+		// HW805心率带数据
+		List<HrRecordDetailDto> hw805HrList = new ArrayList<>();
 		if (Pattern.matches(miobandRegex, name)) {// Mio手环:Mio Band,Mio xxx
 			bandDataList = parseMioBandData(list, uploadTime);
 			if (!CollectionUtils.isEmpty(bandDataList)) {
 				hrList.addAll(bandDataList);
 			}
 		} else if (Pattern.matches(ropeNameRegex, name)) {// 跳绳数据
-			ropeDataList = parseRopeData(list, uploadTime);
+			ropeList = parseRopeData(list, uploadTime);
 		} else if (Pattern.matches(miopodNameRegex, name)) {// 心率带
-			mioPodDataList = parseMiopodData(list, uploadTime);
+			miopodHrList = parseMiopodData(list, uploadTime);
+		} else if (Pattern.matches(DEFAULT_HW805_NAME_REGEX, name)) {// HW805心率带
+			hw805HrList = parseHW805Data(list, uploadTime);
 		}
-		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(ropeDataList)
-				&& CollectionUtils.isEmpty(mioPodDataList)) {
+		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(ropeList)
+				&& CollectionUtils.isEmpty(miopodHrList) && CollectionUtils.isEmpty(hw805HrList)) {
 			return null;
 		}
 		BleRecordDto data = new BleRecordDto();
-		data.setRopeList(ropeDataList);
+		data.setRopeList(ropeList);
 		data.setHrList(hrList);
-		data.setMiopodHrList(mioPodDataList);
+		data.setMiopodHrList(miopodHrList);
+		data.setHw805HrList(hw805HrList);
 		return data;
 	}
 
@@ -288,6 +300,57 @@ public class DeviceProtocolUtils {
 					continue;
 				}
 				HrRecordDetailDto dto = copy(mioBandRecord, HrRecordDetailDto.class);
+				dto.setTime(time);
+				if (rssi != null) {
+					dto.setRssi(rssi);
+				}
+				hrList.add(dto);
+			}
+		}
+		return hrList;
+	}
+
+	/**
+	 * 解析HW805心率带广播数据
+	 * 
+	 */
+	private static List<HrRecordDetailDto> parseHW805Data(List<JSONObject> jsonData, Date uploadTime) {
+		if (jsonData == null || jsonData.isEmpty()) {
+			return null;
+		}
+		List<HrRecordDetailDto> hrList = new ArrayList<>();
+		for (JSONObject jsonObj : jsonData) {
+			// 数据时间
+			Date time = parseTimestamp(jsonObj.getString("timestamp"), uploadTime);
+			// 需要解析的数据
+			String adData = jsonObj.getString("adData");
+			if (StringUtils.isEmpty(adData)) {
+				continue;
+			}
+			HrRecordDto hrRecord = DeviceProtocolDecoder.decodeHW805Record(adData);
+			Integer rssi = jsonObj.getInteger("rssi");
+			JSONArray bdaddrs = jsonObj.getJSONArray("bdaddrs");
+			if (CollectionUtils.isEmpty(bdaddrs)) {
+				continue;
+			}
+			List<JSONObject> jsonObjectList = JSONObject.parseArray(bdaddrs.toJSONString(), JSONObject.class);
+			String bdaddr = jsonObjectList.get(0).getString("bdaddr");
+			if (StringUtils.isEmpty(bdaddr)) {
+				continue;
+			}
+			String mac = bdaddr.replaceAll(":", "");
+			if (hrRecord == null && rssi != null) {
+				HrRecordDetailDto dto = new HrRecordDetailDto();
+				dto.setTime(time);
+				dto.setRssi(rssi);
+				dto.setMac(mac);
+				hrList.add(dto);
+			} else {
+				// 过滤无效数据
+				if (hrRecord.getHr() <= 0) {
+					continue;
+				}
+				HrRecordDetailDto dto = copy(hrRecord, HrRecordDetailDto.class);
 				dto.setTime(time);
 				if (rssi != null) {
 					dto.setRssi(rssi);

@@ -24,6 +24,10 @@ public class BleRecordDto implements Serializable {
 	 */
 	private List<HrRecordDetailDto> hrList;
 	/**
+	 * HW805心率带数据列表
+	 */
+	private List<HrRecordDetailDto> hw805HrList;
+	/**
 	 * 心率带数据列表
 	 */
 	private List<HrRecordDetailDto> miopodHrList;

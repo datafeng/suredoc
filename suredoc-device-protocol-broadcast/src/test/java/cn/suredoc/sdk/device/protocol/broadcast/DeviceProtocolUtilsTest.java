@@ -158,6 +158,19 @@ public class DeviceProtocolUtilsTest {
 	}
 
 	@Test
+	public void testParseHw805() {
+		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":1756106664664,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"EF:B8:40:F4:12:12\",\"bdaddrType\":\"random\"}],\"rssi\":-61,\"evtType\":0,\"name\":\"Mio Band\",\"adData\":\"02010607FFEFB840F41212030300AC\"},{\"bdaddrs\":[{\"bdaddr\":\"EF:B8:40:F4:12:12\",\"bdaddrType\":\"random\"}],\"rssi\":-60,\"evtType\":4,\"name\":\"Mio Band\",\"scanData\":\"09094D696F2042616E64\"},{\"bdaddrs\":[{\"bdaddr\":\"C1:23:66:38:C9:F5\",\"bdaddrType\":\"random\"}],\"rssi\":-66,\"evtType\":4,\"name\":\"mioPOD 12590\",\"scanData\":\"05160D180000\"},{\"bdaddrs\":[{\"bdaddr\":\"C6:50:44:3A:77:48\",\"bdaddrType\":\"random\"}],\"rssi\":-70,\"evtType\":4,\"name\":\"mioPOD 12592\",\"scanData\":\"05160D180000\"},{\"bdaddrs\":[{\"bdaddr\":\"F2:92:7D:C2:43:65\",\"bdaddrType\":\"random\"}],\"rssi\":-83,\"evtType\":0,\"name\":\"Mio Band\",\"adData\":\"02010607FFF2927DC24365030300AC\"},{\"bdaddrs\":[{\"bdaddr\":\"D7:6B:75:FC:D7:4E\",\"bdaddrType\":\"random\"}],\"rssi\":-60,\"evtType\":4,\"name\":\"mioPOD 04905\",\"scanData\":\"05160D180000\"},{\"bdaddrs\":[{\"bdaddr\":\"E7:46:F1:0D:7D:0F\",\"bdaddrType\":\"random\"}],\"rssi\":-79,\"evtType\":4,\"name\":\"mioPOD 12587\",\"scanData\":\"05160D180000\"},{\"bdaddrs\":[{\"bdaddr\":\"C5:87:C9:CF:1B:25\",\"bdaddrType\":\"random\"}],\"rssi\":-69,\"evtType\":0,\"name\":\"HW805-0661912\",\"adData\":\"0E0948573830352D3036363139313202010603030D1807FF00002C77645F\"},{\"bdaddrs\":[{\"bdaddr\":\"C5:87:C9:CF:1B:25\",\"bdaddrType\":\"random\"}],\"rssi\":-69,\"evtType\":4,\"name\":\"HW805-0661912\",\"scanData\":\"\"},{\"bdaddrs\":[{\"bdaddr\":\"DB:95:66:9D:A5:D3\",\"bdaddrType\":\"random\"}],\"rssi\":-73,\"evtType\":4,\"name\":\"mioPOD 12600\",\"scanData\":\"05160D180000\"},{\"bdaddrs\":[{\"bdaddr\":\"C1:06:71:01:04:95\",\"bdaddrType\":\"random\"}],\"rssi\":-69,\"evtType\":0,\"name\":\"Mio Band\",\"adData\":\"02010607FFC10671010495030300AC\"}]}";
+		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
+		System.out.println(JSON.toJSONString(bleData));
+		assertNotNull(bleData);
+		assertNotNull(bleData.getGatewayMac());
+		assertNotNull(bleData.getUploadTime());
+		assertNotNull(bleData.getHrList());
+		assertNotNull(bleData.getHw805HrList());
+		assertNotNull(bleData.getMiopodHrList());
+	}
+
+	@Test
 	public void testParseSuredocBleDataMqtt() {
 		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":516087,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"C3:29:05:02:06:21\",\"bdaddrType\":\"random\"}],\"rssi\":-44,\"evtType\":3,\"name\":\"Mio Band\",\"adData\":\"0DFFC3290502062154004C5E0000\"}]}";
 		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
@@ -167,6 +180,7 @@ public class DeviceProtocolUtilsTest {
 		assertNotNull(bleData.getUploadTime());
 		assertNotNull(bleData.getHrList());
 	}
+
 	@Test
 	public void testParseSuredocBleDataMqtt2() {
 		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":516087,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"F2927DC24365\",\"bdaddrType\":\"random\"}],\"rssi\":-44,\"evtType\":3,\"name\":\"Mio Band\",\"adData\":\"07FFF2927DC24365\"}]}";

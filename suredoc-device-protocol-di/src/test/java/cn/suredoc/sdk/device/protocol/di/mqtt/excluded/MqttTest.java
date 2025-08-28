@@ -2,14 +2,13 @@ package cn.suredoc.sdk.device.protocol.di.mqtt.excluded;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.List;
-
-import javax.net.ssl.SSLSocketFactory;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.mqttv5.client.IMqttToken;
-import org.eclipse.paho.mqttv5.client.MqttAsyncClient;
 import org.eclipse.paho.mqttv5.client.MqttCallback;
 import org.eclipse.paho.mqttv5.client.MqttDisconnectResponse;
 import org.eclipse.paho.mqttv5.common.MqttException;
@@ -18,10 +17,16 @@ import org.eclipse.paho.mqttv5.common.MqttSubscription;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 import org.junit.jupiter.api.Test;
 
+import cn.hutool.core.util.ByteUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.MacUtils;
 import cn.suredoc.sdk.device.protocol.broadcast.DeviceProtocolUtils;
 import cn.suredoc.sdk.device.protocol.broadcast.dto.BleRecordDto;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AckType;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AppLayerKeyValueData;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent;
@@ -30,16 +35,14 @@ import cn.suredoc.sdk.device.protocol.di.model.mqtt.DeviceConnectionState;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.DeviceNotificationEvent;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
 import cn.suredoc.sdk.device.protocol.di.mqtt.BaseMqttTest;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientConfig;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientFactory;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttUtils;
+import cn.suredoc.sdk.device.protocol.di.mqtt.handler.HW805Handler;
 import cn.suredoc.sdk.device.protocol.di.mqtt.handler.MiopodHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class MqttTest extends BaseMqttTest {
-	MqttAsyncClient client;
 	MiopodHandler miopodHandler = new MiopodHandler();
+	HW805Handler hw805Handler = new HW805Handler();
 
 	/**
 	 * 启动MQTT客户端，监听蓝牙网关上传的MQTT数据<br>
@@ -50,27 +53,13 @@ public class MqttTest extends BaseMqttTest {
 	 */
 	@Test
 	public void startMqttClient() throws Exception {
-		SSLSocketFactory socketFactory = null;
-		if (StringUtils.isNoneBlank(caTruststoreFilePath, p12CertPath, truststorePassword, certPassword)) {
-			socketFactory = MqttUtils.getSocketFactory(caTruststoreFilePath, p12CertPath, truststorePassword,
-					certPassword);
-		}
-		MqttClientFactory mqttClientFactory = new MqttClientFactory();
-		MqttClientConfig clientConfig = new MqttClientConfig();
-		clientConfig.setBrokerUrl(mqttBrokerUrl);
-		clientConfig.setSocketFactory(socketFactory);
-		clientConfig.setClientId("test-" + System.currentTimeMillis());
-		clientConfig.setUserName(mqttUserName);
-		clientConfig.setPassword(mqttPassword);
-		clientConfig.setMqttCallback(new MyMqttCallback());
-		client = mqttClientFactory.newClient(clientConfig);
-
+		super.startMqtt(new MyMqttCallback());
 		while (true) {
 			Thread.sleep(1000);
 //			System.out.println(client.isConnected());
 		}
 	}
-	
+
 	/**
 	 * <b>发起拉取心率带数据指令</b><br>
 	 * JDK11+<br>
@@ -106,11 +95,13 @@ public class MqttTest extends BaseMqttTest {
 		Thread.sleep(10000);
 
 		// GET 验证 ，响应数据handle=51
-		success = miopodHandler.writeHex(gatewayMac, miopodMac, MioPODCmd.GET_WRITE_HANDLE, MioPODCmd.identification(sid));
+		success = miopodHandler.writeHex(gatewayMac, miopodMac, MioPODCmd.GET_WRITE_HANDLE,
+				MioPODCmd.identification(sid));
 		assertTrue(success);
 
 		// GET 获取设备信息 ，响应数据handle=51
-		success = miopodHandler.writeHex(gatewayMac, miopodMac, MioPODCmd.GET_WRITE_HANDLE, MioPODCmd.getDeviceInfo(sid));
+		success = miopodHandler.writeHex(gatewayMac, miopodMac, MioPODCmd.GET_WRITE_HANDLE,
+				MioPODCmd.getDeviceInfo(sid));
 		assertTrue(success);
 
 		// 订阅通知，响应数据handle=56
@@ -133,6 +124,127 @@ public class MqttTest extends BaseMqttTest {
 //		for (BlobData cmd : shakeSetting) {
 //			this.writeHex(gatewayMac, miopodMac, MioPODCmd.POST_WRITE_HANDLE, cmd.toHex());
 //		}
+	}
+
+	/**
+	 * <b>发起拉取HW805心率带数据指令</b><br>
+	 * JDK11+<br>
+	 * 启动参数示例：
+	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E314A8 -Dhw805Mac=C587C9CF1B25</code>
+	 */
+	@Test
+	public void pullHW805Data() throws Exception {
+		if (StringUtils.isAnyEmpty(gatewayMac, hw805Mac)) {
+			throw new IllegalArgumentException("gatewayMac and hw805Mac is required.");
+		}
+		// 连接心率带，异步
+		boolean connected = hw805Handler.connectHW805(gatewayMac, hw805Mac);
+		if (!connected) {
+			return;
+		}
+		// 休眠一会，等待连接完成
+		Thread.sleep(10000);
+
+		// 订阅通知
+		boolean success = false;
+		// 异步
+		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
+
+		Thread.sleep(3000);
+
+		int seq = 1;
+		// TODO set utc
+		AppLayerData appLayerData = new AppLayerData();
+		appLayerData.setCmd(0x01);
+		appLayerData.setSeq(seq++);
+		appLayerData.setVersion(1);
+		List<AppLayerKeyValueData> payload = new ArrayList<HW805BandCmd.AppLayerData.AppLayerKeyValueData>();
+		AppLayerKeyValueData keyValueData = new AppLayerKeyValueData();
+		keyValueData.setKey(0x08);
+		keyValueData.setKeyValue(ByteUtil.intToBytes((int) (System.currentTimeMillis() / 1000), ByteOrder.BIG_ENDIAN));
+		keyValueData.setKeyLength(4);
+		keyValueData.setAckType(AckType.CONFIRM_ACK);
+		payload.add(keyValueData);
+		appLayerData.setPayload(payload);
+		List<TransportLayerData> transportLayerDataList = appLayerData.toTransportLayerData();
+		// ff000f000101100801045f33f237e8
+		// ff000f0001011008010468aea7301a
+		for (TransportLayerData transportLayerData : transportLayerDataList) {
+			String hex = transportLayerData.toHex();
+			log.info("write data:" + hex);
+			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
+			assertTrue(success);
+		}
+		// 拉取数据
+		appLayerData = new AppLayerData();
+		appLayerData.setCmd(0x04);
+		appLayerData.setSeq(seq++);
+		appLayerData.setVersion(1);
+		payload = new ArrayList<HW805BandCmd.AppLayerData.AppLayerKeyValueData>();
+		keyValueData = new AppLayerKeyValueData();
+		keyValueData.setKey(0x00);
+		keyValueData.setAckType(AckType.DATA_ACK);
+		payload.add(keyValueData);
+		appLayerData.setPayload(payload);
+		transportLayerDataList = appLayerData.toTransportLayerData();
+		for (TransportLayerData transportLayerData : transportLayerDataList) {
+			String hex = transportLayerData.toHex();
+			log.info("write data:" + hex);
+			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
+			assertTrue(success);
+		}
+//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, "ff000b0002041000020022", true);
+//		assertTrue(success);
+
+	}
+
+	@Test
+	public void testHW805Data() throws Exception {
+
+		int seq = 1;
+		// TODO set utc
+		AppLayerData appLayerData = new AppLayerData();
+		appLayerData.setCmd(0x01);
+		appLayerData.setSeq(seq++);
+		appLayerData.setVersion(1);
+		List<AppLayerKeyValueData> payload = new ArrayList<HW805BandCmd.AppLayerData.AppLayerKeyValueData>();
+		AppLayerKeyValueData keyValueData = new AppLayerKeyValueData();
+		keyValueData.setKey(0x08);
+		keyValueData.setKeyValue(ByteUtil.intToBytes((int) (System.currentTimeMillis() / 1000)));
+		keyValueData.setKeyLength(4);
+		keyValueData.setAckType(AckType.CONFIRM_ACK);
+		payload.add(keyValueData);
+		appLayerData.setPayload(payload);
+		List<TransportLayerData> transportLayerDataList = appLayerData.toTransportLayerData();
+		for (TransportLayerData transportLayerData : transportLayerDataList) {
+			String hex = transportLayerData.toHex();
+			log.info("write data:" + hex);
+		}
+		// 拉取数据
+		appLayerData = new AppLayerData();
+		appLayerData.setCmd(0x04);
+		appLayerData.setSeq(seq++);
+		appLayerData.setVersion(1);
+		payload = new ArrayList<HW805BandCmd.AppLayerData.AppLayerKeyValueData>();
+		keyValueData = new AppLayerKeyValueData();
+		keyValueData.setKey(0x00);
+		keyValueData.setAckType(AckType.DATA_ACK);
+		payload.add(keyValueData);
+		appLayerData.setPayload(payload);
+		transportLayerDataList = appLayerData.toTransportLayerData();
+		for (TransportLayerData transportLayerData : transportLayerDataList) {
+			String hex = transportLayerData.toHex();
+			log.info("write data:" + hex);
+		}
+//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, "ff000b0002041000020022", true);
+//		assertTrue(success);
+
 	}
 
 	/**
@@ -165,7 +277,7 @@ public class MqttTest extends BaseMqttTest {
 		@Override
 		public void messageArrived(String topic, MqttMessage message) throws Exception {
 			String msg = new String(message.getPayload());
-			log.info(msg);
+//			log.info(msg);
 
 			GatewayMqttMessage gatewayMqttMessage = GatewayMqttMessage.parseFromJsonString(msg);
 			if (gatewayMqttMessage == null) {
@@ -183,11 +295,12 @@ public class MqttTest extends BaseMqttTest {
 			case "data.scan": {
 				// BLE扫描数据
 				BleRecordDto bleRecord = DeviceProtocolUtils.parseBleData(msg);
-				log.info("received mqtt msg:" + msg + ",解析后的数据：" + JsonUtils.toJson(bleRecord));
+//				log.info("received mqtt msg:" + msg + ",解析后的数据：" + JsonUtils.toJson(bleRecord));
 
 				break;
 			}
 			case "data.notification": {
+				log.info(msg);
 				// BLE通知数据
 				@SuppressWarnings("unchecked")
 				List<DeviceNotificationEvent> notificationStateList = (List<DeviceNotificationEvent>) gatewayMqttMessage
@@ -202,13 +315,19 @@ public class MqttTest extends BaseMqttTest {
 					String mac = notificationState.getId().replaceAll(":", "");
 					int handle = notificationState.getHandle();
 					String value = notificationState.getValue();
+					String characteristic = notificationState.getCharacteristic();
 					if (StringUtils.equals(notificationState.getDataType(), "notification")) {
 						try {
 							// mioPOD PUSH或响应的数据
-							if (handle == MioPODCmd.PUSH_NOTIFY_HANDLE || handle == MioPODCmd.GET_NOTIFY_HANDLE) {
-								miopodHandler.handleMioPodPushOrGetNotifyData(gatewayMac, mac, value);
-							} else if (handle == MioPODCmd.POST_NOTIFY_HANDLE) {
-								miopodHandler.handleMioPodPostNotifyData(gatewayMac, mac, value);
+//							if (handle == MioPODCmd.PUSH_NOTIFY_HANDLE || handle == MioPODCmd.GET_NOTIFY_HANDLE) {
+//								miopodHandler.handleMioPodPushOrGetNotifyData(gatewayMac, mac, value);
+//							} else if (handle == MioPODCmd.POST_NOTIFY_HANDLE) {
+//								miopodHandler.handleMioPodPostNotifyData(gatewayMac, mac, value);
+//							}
+							if (StringUtils.equalsIgnoreCase(characteristic, HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID)
+									|| StringUtils.equalsIgnoreCase(characteristic,
+											HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
+								hw805Handler.handleBlob(gatewayMac, mac, value);
 							}
 						} catch (Exception e) {
 							log.warn(JsonUtils.toJson(e));
@@ -218,6 +337,7 @@ public class MqttTest extends BaseMqttTest {
 				break;
 			}
 			case "data.connection_state": {
+				log.info(msg);
 				// BLE连接状态事件
 				@SuppressWarnings("unchecked")
 				List<DeviceConnectionState> connectionStateList = (List<DeviceConnectionState>) gatewayMqttMessage

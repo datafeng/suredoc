@@ -9,14 +9,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.net.ssl.SSLSocketFactory;
-
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
-import org.eclipse.paho.mqttv5.client.MqttAsyncClient;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 
 import com.alibaba.fastjson.JSONObject;
@@ -33,9 +30,6 @@ import cn.suredoc.sdk.device.protocol.di.event.MioPODMessageEvent;
 import cn.suredoc.sdk.device.protocol.di.event.MioPODRequestOrAckEvent;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
 import cn.suredoc.sdk.device.protocol.di.mqtt.BaseMqttTest;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientConfig;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttClientFactory;
-import cn.suredoc.sdk.device.protocol.di.mqtt.MqttUtils;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.DayStatistic;
 import cn.suredoc.sdk.device.protocol.protobuf.miopod.MioPODPB.DeviceInfo;
@@ -57,26 +51,9 @@ import lombok.extern.slf4j.Slf4j;
 public class MiopodHandler extends BaseMqttTest {
 	// blob数据块缓存 TODO use cache db
 	private static final Map<String, List<BlobData>> blobMap = Collections.synchronizedMap(new LinkedHashMap<>());
-	private MqttAsyncClient client;
 
 	public MiopodHandler() {
-		try {
-			SSLSocketFactory socketFactory = null;
-			if (StringUtils.isNoneBlank(caTruststoreFilePath, p12CertPath, truststorePassword, certPassword)) {
-				socketFactory = MqttUtils.getSocketFactory(caTruststoreFilePath, p12CertPath, truststorePassword,
-						certPassword);
-			}
-			MqttClientFactory mqttClientFactory = new MqttClientFactory();
-			MqttClientConfig clientConfig = new MqttClientConfig();
-			clientConfig.setBrokerUrl(mqttBrokerUrl);
-			clientConfig.setSocketFactory(socketFactory);
-			clientConfig.setClientId("test-" + System.currentTimeMillis());
-			clientConfig.setUserName(mqttUserName);
-			clientConfig.setPassword(mqttPassword);
-			client = mqttClientFactory.newClient(clientConfig);
-		} catch (Exception e) {
-			log.warn(e.getMessage());
-		}
+		super.startMqtt(null);
 	}
 
 	/**

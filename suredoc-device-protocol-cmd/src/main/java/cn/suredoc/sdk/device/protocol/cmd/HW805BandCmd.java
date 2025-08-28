@@ -245,18 +245,20 @@ public class HW805BandCmd {
 								int segmentDataLen = keyValueBuf.readUnsignedByte();
 								long utc = keyValueBuf.readUnsignedInt();
 								int time = keyValueBuf.readUnsignedByte();// 步数数据中最后一组数据运动时间，单位为分钟
-								log.info("segmentDataLen:" + segmentDataLen);
+								log.info("utc：" + utc + ",segmentDataLen:" + segmentDataLen + ",time:" + time);
+
 								for (int x = 0; x < segmentDataLen / 2; x++) {
 									StepsKeyValue stepsKeyValue = new StepsKeyValue();
 									int steps = keyValueBuf.readUnsignedShort();
 									stepsKeyValue.setSteps(steps);
-									stepsKeyValue.setTimestamp(utc);
+									stepsKeyValue.setStartTimestamp(utc);
 									if (x == (segmentDataLen / 2) - 1) {
 										utc += time * 60;
 									} else {
 										// 每十五分钟存储一笔步数
 										utc += 15 * 60;
 									}
+									stepsKeyValue.setEndTimestamp(utc);
 									stepsData.add(stepsKeyValue);
 								}
 							}
@@ -427,8 +429,9 @@ public class HW805BandCmd {
 		@Getter
 		public static class StepsKeyValue implements Serializable {
 			private static final long serialVersionUID = 3090088698397402626L;
-			private long timestamp;
-			private int steps;
+			private long startTimestamp;// 开始时间
+			private long endTimestamp;// 结束时间
+			private int steps;// 步数
 		}
 
 		/**

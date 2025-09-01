@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
 
 public class HW805BandCmdTest {
@@ -37,10 +38,16 @@ public class HW805BandCmdTest {
 
 	@Test
 	public void parseAppLayerData() {
-		AppLayerData tld = AppLayerData
-				.parseFromHex("000A04100901100268AFC4500800000268AFC630020000");
+		AppLayerData tld = AppLayerData.parseFromHex("000A04100901100268AFC4500800000268AFC630020000");
 		System.out.println("应用层：" + JsonUtils.toJson(tld));
 		System.out.println("应用层HEX：" + tld.toHex());
+	}
+
+	@Test
+	public void parseSimpleCmd() {
+		SimpleCmd tld = SimpleCmd.parseFromHex("D2060A01B497");
+		System.out.println("简单协议：" + JsonUtils.toJson(tld));
+		System.out.println("简单协议HEX：" + tld.toHex());
 	}
 
 }

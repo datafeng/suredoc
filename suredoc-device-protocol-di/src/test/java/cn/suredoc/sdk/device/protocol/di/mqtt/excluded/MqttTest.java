@@ -26,6 +26,8 @@ import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AckType;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AppLayerKeyValueData;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd.BloodOxygenSettingRequest;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
@@ -147,9 +149,20 @@ public class MqttTest extends BaseMqttTest {
 
 		// 订阅通知
 		boolean success = false;
-		// 异步
+		// 订阅主协议数据
+//		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID);
+//		assertTrue(success);
+
+		Thread.sleep(3000);
+
+		// 订阅简单协议数据
 		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-				HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID);
+				HW805BandCmd.SIMPLE_NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
+		// 订阅心率实时数据
+		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.HEART_RATE_SERVICE_UUID,
+				HW805BandCmd.HEART_RATE_NOTIFY_CHARACTERISTIC_UUID);
 		assertTrue(success);
 
 		Thread.sleep(3000);
@@ -172,11 +185,11 @@ public class MqttTest extends BaseMqttTest {
 		// ff000f000101100801045f33f237e8
 		// ff000f0001011008010468aea7301a
 		for (TransportLayerData transportLayerData : transportLayerDataList) {
-			String hex = transportLayerData.toHex();
-			log.info("write data:" + hex);
-			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
-			assertTrue(success);
+//			String hex = transportLayerData.toHex();
+//			log.info("write data:" + hex);
+//			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
+//			assertTrue(success);
 		}
 		// 拉取数据
 		appLayerData = new AppLayerData();
@@ -190,16 +203,57 @@ public class MqttTest extends BaseMqttTest {
 		payload.add(keyValueData);
 		appLayerData.setPayload(payload);
 		transportLayerDataList = appLayerData.toTransportLayerData();
-		for (TransportLayerData transportLayerData : transportLayerDataList) {
-			String hex = transportLayerData.toHex();
-			log.info("write data:" + hex);
-			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
-			assertTrue(success);
-		}
-//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-//				HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, "ff000b0002041000020022", true);
-//		assertTrue(success);
+//		for (TransportLayerData transportLayerData : transportLayerDataList) {
+//			String hex = transportLayerData.toHex();
+//			log.info("write data:" + hex);
+//			success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//					HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, hex, true);
+//			assertTrue(success);
+//		}
+
+		// 获取心率警报值
+		SimpleCmd simpleCmd = new SimpleCmd();
+		simpleCmd.setCmd(0x0a);
+		String hex = simpleCmd.toHex();
+		log.info("获取心率警报值 hex:" + hex);
+		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+		assertTrue(success);
+		Thread.sleep(10000);
+
+		// 设置血氧测量模式开关
+		simpleCmd = new SimpleCmd();
+		simpleCmd.setCmd(0x20);
+		BloodOxygenSettingRequest bloodOxygenSettingRequest = new BloodOxygenSettingRequest();
+		bloodOxygenSettingRequest.setSeconds(60);
+		bloodOxygenSettingRequest.setOn(true);
+		simpleCmd.setPayloadObject(bloodOxygenSettingRequest);
+		hex = simpleCmd.toHex();
+		log.info("设置血氧测量模式开关 hex:" + hex);
+		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+		assertTrue(success);
+		Thread.sleep(10000);
+
+		// 获取血氧测量模式开关状态
+		simpleCmd = new SimpleCmd();
+		simpleCmd.setCmd(0x21);
+		hex = simpleCmd.toHex();
+		log.info("获取血氧测量模式开关状态 hex:" + hex);
+		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+		assertTrue(success);
+		Thread.sleep(10000);
+
+		// 获取血氧测量数据
+		simpleCmd = new SimpleCmd();
+		simpleCmd.setCmd(0x22);
+		hex = simpleCmd.toHex();
+		log.info("获取血氧测量数据 hex:" + hex);
+		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+		assertTrue(success);
+		Thread.sleep(5000);
 
 	}
 
@@ -241,10 +295,6 @@ public class MqttTest extends BaseMqttTest {
 			String hex = transportLayerData.toHex();
 			log.info("write data:" + hex);
 		}
-//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-//				HW805BandCmd.MAIN_WRITE_CHARACTERISTIC_UUID, "ff000b0002041000020022", true);
-//		assertTrue(success);
-
 	}
 
 	/**
@@ -324,10 +374,24 @@ public class MqttTest extends BaseMqttTest {
 //							} else if (handle == MioPODCmd.POST_NOTIFY_HANDLE) {
 //								miopodHandler.handleMioPodPostNotifyData(gatewayMac, mac, value);
 //							}
-							if (StringUtils.equalsIgnoreCase(characteristic, HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID)
+							if (StringUtils.equalsIgnoreCase(characteristic,
+									HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID)
 									|| StringUtils.equalsIgnoreCase(characteristic,
-											HW805BandCmd.NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
+											HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
+								// 主协议
 								hw805Handler.handleBlob(gatewayMac, mac, value);
+							} else if (StringUtils.equalsIgnoreCase(characteristic,
+									HW805BandCmd.SIMPLE_NOTIFY_CHARACTERISTIC_UUID)
+									|| StringUtils.equalsIgnoreCase(characteristic,
+											HW805BandCmd.SIMPLE_NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
+								// 简单协议
+								hw805Handler.handleSimpleCmd(gatewayMac, mac, value);
+							} else if (StringUtils.equalsIgnoreCase(characteristic,
+									HW805BandCmd.HEART_RATE_NOTIFY_CHARACTERISTIC_UUID)
+									|| StringUtils.equalsIgnoreCase(characteristic,
+											HW805BandCmd.HEART_RATE_NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
+								// 实时心率数据
+								hw805Handler.handleRealtimeHeartRate(gatewayMac, mac, value);
 							}
 						} catch (Exception e) {
 							log.warn(JsonUtils.toJson(e));

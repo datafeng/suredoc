@@ -31,17 +31,41 @@ public class HW805BandCmd {
 	 */
 	public static final String MAIN_SERVICE_UUID = "0000fd00-0000-1000-8000-00805f9b34fb";
 	/**
+	 * 心率服务UUID
+	 */
+	public static final String HEART_RATE_SERVICE_UUID = "0000180d-0000-1000-8000-00805f9b34fb";
+	/**
 	 * 写入数据主通道：write without response
 	 */
 	public static final String MAIN_WRITE_CHARACTERISTIC_UUID = "0000fd1a-0000-1000-8000-00805f9b34fb";
 	/**
 	 * 手环数据通知通道：notify
 	 */
-	public static final String NOTIFY_CHARACTERISTIC_UUID = "0000fd19-0000-1000-8000-00805f9b34fb";
+	public static final String MAIN_NOTIFY_CHARACTERISTIC_UUID = "0000fd19-0000-1000-8000-00805f9b34fb";
 	/**
 	 * 手环数据通知通道：notify
 	 */
-	public static final String NOTIFY_CHARACTERISTIC_UUID_SHORT = "fd19";
+	public static final String MAIN_NOTIFY_CHARACTERISTIC_UUID_SHORT = "fd19";
+	/**
+	 * 简单协议写入数据通道：write without response
+	 */
+	public static final String SIMPLE_WRITE_CHARACTERISTIC_UUID = "0000fd0a-0000-1000-8000-00805f9b34fb";
+	/**
+	 * 简单协议手环数据通知通道：notify
+	 */
+	public static final String SIMPLE_NOTIFY_CHARACTERISTIC_UUID = "0000fd09-0000-1000-8000-00805f9b34fb";
+	/**
+	 * 简单协议手环数据通知通道：notify
+	 */
+	public static final String SIMPLE_NOTIFY_CHARACTERISTIC_UUID_SHORT = "fd09";
+	/**
+	 * 心率数据通知通道：notify
+	 */
+	public static final String HEART_RATE_NOTIFY_CHARACTERISTIC_UUID = "00002a37-0000-1000-8000-00805f9b34fb";
+	/**
+	 * 心率数据通知通道：notify
+	 */
+	public static final String HEART_RATE_NOTIFY_CHARACTERISTIC_UUID_SHORT = "2a37";
 
 	/**
 	 * 应用层数据
@@ -136,7 +160,7 @@ public class HW805BandCmd {
 				return ByteBufUtil.hexDump(buf);
 			} catch (Exception e) {
 				e.printStackTrace();
-				throw new RuntimeException("data is invalid");
+				throw new RuntimeException(e.getMessage());
 			} finally {
 				ByteBufUtils.release(buf);
 			}
@@ -305,7 +329,7 @@ public class HW805BandCmd {
 				return data;
 			} catch (Exception e) {
 				e.printStackTrace();
-				throw new RuntimeException("data is invalid");
+				throw new RuntimeException(e.getMessage());
 			} finally {
 				ByteBufUtils.release(buf);
 				ByteBufUtils.release(keyValueBuf);
@@ -496,7 +520,7 @@ public class HW805BandCmd {
 				buf.writeByte(this.getCheckSum());
 				return ByteBufUtil.hexDump(buf);
 			} catch (Exception e) {
-				throw new RuntimeException("data is invalid");
+				throw new RuntimeException(e.getMessage());
 			} finally {
 				ByteBufUtils.release(buf);
 			}
@@ -540,7 +564,7 @@ public class HW805BandCmd {
 				data.setCheckSum(buf.readUnsignedByte());
 				return data;
 			} catch (Exception e) {
-				throw new RuntimeException("data is invalid");
+				throw new RuntimeException(e.getMessage());
 			} finally {
 				ByteBufUtils.release(buf);
 			}
@@ -581,6 +605,290 @@ public class HW805BandCmd {
 				return Integer.parseInt(fBuilder.toString(), 2);
 			}
 
+		}
+
+	}
+
+	/**
+	 * 简单协议
+	 */
+	@Setter
+	@Getter
+	public static class SimpleCmd implements Serializable {
+		private static final long serialVersionUID = 8002068872090890757L;
+		private int header = 0xb2;// 0xb2 app-->device,0xd2 device-->app
+		private int length;
+		private int cmd;
+		private byte[] payload;
+		private int checkSum;
+		private PayloadObject payloadObject;// 解析后的数据
+
+		public static interface PayloadObject extends Serializable {
+			public default byte[] toByteArray() {
+				return null;
+			}
+		}
+
+		/**
+		 * 心率警报设置请求参数，cmd=0x09
+		 */
+		@Setter
+		@Getter
+		public static class HrWarningRequest implements PayloadObject {
+			private static final long serialVersionUID = 2646234914732178670L;
+			private int hrWarning;// 心率警报值，范围30-240
+
+			@Override
+			public byte[] toByteArray() {
+				return new byte[] { (byte) hrWarning };
+			}
+
+		}
+
+		/**
+		 * 获取心率警报设置响应参数，cmd=0x0a
+		 */
+		@Setter
+		@Getter
+		public static class HrWarning implements PayloadObject {
+			private static final long serialVersionUID = 2646234914732178670L;
+			private boolean on;// 开关
+			private int hrWarning;// 心率警报值，范围30-240
+		}
+
+		/**
+		 * 血氧，cmd=0x22
+		 */
+		@Setter
+		@Getter
+		public static class BloodOxygen implements PayloadObject {
+			private static final long serialVersionUID = 2646234914732178670L;
+			private int bloodOxygen;// 血氧
+		}
+
+		/**
+		 * 血氧开关，cmd=0x21
+		 */
+		@Setter
+		@Getter
+		public static class BloodOxygenSetting implements PayloadObject {
+			private static final long serialVersionUID = 2646234914732178670L;
+			private boolean on;// 开关
+		}
+
+		/**
+		 * 设置血氧开关请求，cmd=0x20
+		 */
+		@Setter
+		@Getter
+		public static class BloodOxygenSettingRequest implements PayloadObject {
+			private static final long serialVersionUID = 2646234914732178670L;
+			private boolean on;// 开关
+			private int seconds;// 测量时间，秒
+
+			@Override
+			public byte[] toByteArray() {
+				ByteBuf buf = null;
+				try {
+					buf = ByteBufUtils.getDefaultByteBuf();
+					buf.writeByte(this.isOn() ? 1 : 0);
+					buf.writeShort(this.getSeconds());
+					return ByteBufUtil.getBytes(buf);
+				} catch (Exception e) {
+					throw new RuntimeException(e.getMessage());
+				} finally {
+					ByteBufUtils.release(buf);
+				}
+			}
+		}
+
+		/**
+		 * 十六进制字符串
+		 * 
+		 * @return 十六进制字符串
+		 */
+		public String toHex() {
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				if (this.getPayloadObject() != null) {
+					this.payload = this.getPayloadObject().toByteArray();
+				}
+				this.length = this.getPayload() != null ? this.getPayload().length + 4 : 4;
+				buf.writeByte(this.getHeader());
+				buf.writeByte(this.getLength());
+				buf.writeByte(this.getCmd());
+				if (this.getPayload() != null) {
+					buf.writeBytes(this.getPayload());
+				}
+				// checksum
+				int checkSum = 0;
+				checkSum += this.getHeader();
+				checkSum += this.getLength();
+				checkSum += this.getCmd();
+				if (this.getPayload() != null) {
+					for (byte b : this.getPayload()) {
+						checkSum += b;
+					}
+				}
+				this.checkSum = checkSum;
+				buf.writeByte(this.getCheckSum());
+				return ByteBufUtil.hexDump(buf);
+			} catch (Exception e) {
+				throw new RuntimeException(e.getMessage());
+			} finally {
+				ByteBufUtils.release(buf);
+			}
+		}
+
+		/**
+		 * 解析数据
+		 * 
+		 * @param hex
+		 * @return
+		 */
+		public static SimpleCmd parseFromHex(String hex) {
+			return parseFromByteArray(HexUtils.toByteArray(hex));
+		}
+
+		/**
+		 * 解析数据
+		 * 
+		 * @param byteArray
+		 * @return
+		 */
+		public static SimpleCmd parseFromByteArray(byte[] byteArray) {
+			SimpleCmd data = new SimpleCmd();
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				buf.writeBytes(byteArray);
+				data.setHeader(buf.readUnsignedByte());
+				data.setLength(buf.readUnsignedByte());
+				data.setCmd(buf.readUnsignedByte());
+				if (buf.readableBytes() > 1) {
+					byte[] payload = new byte[buf.readableBytes() - 1];
+					buf.readBytes(payload);
+					data.setPayload(payload);
+					switch (data.getCmd()) {
+					// 获取心率警报值
+					case 0x0a: {
+						HrWarning payloadObject = new HrWarning();
+						payloadObject.setOn(payload[0] == 0x01);
+						payloadObject.setHrWarning(Byte.toUnsignedInt(payload[1]));
+						data.setPayloadObject(payloadObject);
+						break;
+					}
+					// 血氧开关
+					case 0x21: {
+						BloodOxygenSetting payloadObject = new BloodOxygenSetting();
+						payloadObject.setOn(payload[0] == 0x01);
+						data.setPayloadObject(payloadObject);
+						break;
+					}
+					// 血氧
+					case 0x22: {
+						BloodOxygen payloadObject = new BloodOxygen();
+						payloadObject.setBloodOxygen(Byte.toUnsignedInt(payload[0]));
+						data.setPayloadObject(payloadObject);
+						break;
+					}
+					default:
+						break;
+					}
+
+				}
+				data.setCheckSum(buf.readUnsignedByte());
+				return data;
+			} catch (Exception e) {
+				throw new RuntimeException(e.getMessage());
+			} finally {
+				ByteBufUtils.release(buf);
+			}
+		}
+
+	}
+
+	/**
+	 * 实时心率数据
+	 */
+	@Setter
+	@Getter
+	public static class RealTimeHeartRate implements Serializable {
+		private static final long serialVersionUID = 8002068872090890757L;
+		private int length;// 心率数据占的字节数
+		private boolean supportCal;// 支持能量消耗检测
+		private boolean supportRRInterval;// 支持RR间隔检测
+		private int hr;// 心率
+		private int cal;// 能量消耗
+		private List<Integer> rrInterval;// RR间隔
+
+		/**
+		 * 十六进制字符串
+		 * 
+		 * @return 十六进制字符串
+		 */
+		public String toHex() {
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				buf.writeByte(this.getLength());
+				buf.writeByte(this.getHr());
+				return ByteBufUtil.hexDump(buf);
+			} catch (Exception e) {
+				throw new RuntimeException(e.getMessage());
+			} finally {
+				ByteBufUtils.release(buf);
+			}
+		}
+
+		/**
+		 * 解析数据
+		 * 
+		 * @param hex
+		 * @return
+		 */
+		public static RealTimeHeartRate parseFromHex(String hex) {
+			return parseFromByteArray(HexUtils.toByteArray(hex));
+		}
+
+		/**
+		 * 解析数据
+		 * 
+		 * @param byteArray
+		 * @return
+		 */
+		public static RealTimeHeartRate parseFromByteArray(byte[] byteArray) {
+			RealTimeHeartRate data = new RealTimeHeartRate();
+			ByteBuf buf = null;
+			try {
+				buf = ByteBufUtils.getDefaultByteBuf();
+				buf.writeBytes(byteArray);
+				short flags = buf.readUnsignedByte();
+				String binaryString = StringUtils.leftPad(Integer.toBinaryString(flags), 8, "0");
+				String lengthFlag = binaryString.substring(7, 8);
+				String calFlag = binaryString.substring(4, 5);
+				String rrFlag = binaryString.substring(3, 4);
+				data.setLength(lengthFlag.equals("1") ? 2 : 1);
+				data.setSupportCal(calFlag.equals("1"));
+				data.setSupportRRInterval(rrFlag.equals("1"));
+				data.setHr(data.getLength() == 1 ? buf.readUnsignedByte() : buf.readUnsignedShortLE());
+				if (data.isSupportCal() && buf.readableBytes() >= 2) {
+					data.setCal(buf.readUnsignedShortLE());
+				}
+				if (data.isSupportRRInterval() && buf.readableBytes() > 0) {
+					List<Integer> rrInterval = new ArrayList<Integer>();
+					data.setRrInterval(rrInterval);
+					while (buf.readableBytes() > 0) {
+						rrInterval.add(buf.readUnsignedShortLE());
+					}
+				}
+				return data;
+			} catch (Exception e) {
+				throw new RuntimeException(e.getMessage());
+			} finally {
+				ByteBufUtils.release(buf);
+			}
 		}
 
 	}

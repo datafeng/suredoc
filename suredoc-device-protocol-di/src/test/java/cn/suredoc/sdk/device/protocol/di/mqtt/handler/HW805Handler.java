@@ -21,6 +21,8 @@ import cn.suredoc.sdk.device.protocol.base.utils.UUIDUtils;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AckType;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.RealTimeHeartRate;
+import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData.TransportLayerIdentifierData;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
@@ -140,6 +142,38 @@ public class HW805Handler extends BaseMqttTest {
 		} catch (Exception e) {
 			log.warn(e.getMessage());
 		}
+	}
+
+	/**
+	 * 处理简单协议数据
+	 * 
+	 * @param gatewayMac
+	 * @param mac
+	 * @param value
+	 */
+	public void handleSimpleCmd(String gatewayMac, String mac, String value) {
+		log.info("简单协议HEX：" + value);
+		SimpleCmd simpleCmd = SimpleCmd.parseFromHex(value);
+		if (simpleCmd == null) {
+			return;
+		}
+		log.info("简单协议解析：" + JsonUtils.toJson(simpleCmd));
+	}
+
+	/**
+	 * 处理实时心率数据
+	 * 
+	 * @param gatewayMac
+	 * @param mac
+	 * @param value
+	 */
+	public void handleRealtimeHeartRate(String gatewayMac, String mac, String value) {
+		log.info("实时心率数据HEX：" + value);
+		RealTimeHeartRate heartRate = RealTimeHeartRate.parseFromHex(value);
+		if (heartRate == null) {
+			return;
+		}
+		log.info("实时心率数据解析：" + JsonUtils.toJson(heartRate));
 	}
 
 	/**

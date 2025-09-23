@@ -67,7 +67,7 @@ public class HttpClientUtils {
 				EntityUtils.consume(entity);
 			}
 		} catch (Exception e) {
-			logger.error("httt_wechatsend_get_error_requestId_url:" + url + " error:" + e.getMessage(), e);
+			logger.warn("url:" + url + " ," + e.getMessage(), e);
 		} finally {
 			// 关闭连接,释放资源
 			httpGet.abort();
@@ -115,7 +115,7 @@ public class HttpClientUtils {
 				EntityUtils.consume(entity);
 			}
 		} catch (Exception e) {
-			logger.error("httt_wechatsend_get_error_requestId_url:" + url + " error:" + e.getMessage(), e);
+			logger.warn("url:" + url + " ," + e.getMessage(), e);
 		} finally {
 			// 关闭连接,释放资源
 			httpGet.abort();
@@ -181,7 +181,7 @@ public class HttpClientUtils {
 			}
 
 		} catch (Exception e) {
-			logger.error("url:" + url + " error:" + e.getMessage(), e);
+			logger.warn("url:" + url + " ," + e.getMessage(), e);
 
 		} finally {
 			// 关闭连接,释放资源
@@ -241,8 +241,7 @@ public class HttpClientUtils {
 			}
 
 		} catch (Exception e) {
-			logger.error("url:" + url + " error:" + e.getMessage(), e);
-
+			logger.warn("url:" + url + " ," + e.getMessage(), e);
 		} finally {
 			// 关闭连接,释放资源
 			httpDelete.abort();

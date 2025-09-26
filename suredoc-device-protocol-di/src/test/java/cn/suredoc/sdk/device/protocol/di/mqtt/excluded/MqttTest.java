@@ -150,9 +150,9 @@ public class MqttTest extends BaseMqttTest {
 		// 订阅通知
 		boolean success = false;
 		// 订阅主协议数据
-//		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-//				HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID);
-//		assertTrue(success);
+		success = hw805Handler.openNotify(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+				HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
 
 		Thread.sleep(3000);
 
@@ -222,38 +222,38 @@ public class MqttTest extends BaseMqttTest {
 		Thread.sleep(10000);
 
 		// 设置血氧测量模式开关
-		simpleCmd = new SimpleCmd();
-		simpleCmd.setCmd(0x20);
-		BloodOxygenSettingRequest bloodOxygenSettingRequest = new BloodOxygenSettingRequest();
-		bloodOxygenSettingRequest.setSeconds(60);
-		bloodOxygenSettingRequest.setOn(true);
-		simpleCmd.setPayloadObject(bloodOxygenSettingRequest);
-		hex = simpleCmd.toHex();
-		log.info("设置血氧测量模式开关 hex:" + hex);
-		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
-		assertTrue(success);
-		Thread.sleep(10000);
-
-		// 获取血氧测量模式开关状态
-		simpleCmd = new SimpleCmd();
-		simpleCmd.setCmd(0x21);
-		hex = simpleCmd.toHex();
-		log.info("获取血氧测量模式开关状态 hex:" + hex);
-		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
-		assertTrue(success);
-		Thread.sleep(10000);
-
-		// 获取血氧测量数据
-		simpleCmd = new SimpleCmd();
-		simpleCmd.setCmd(0x22);
-		hex = simpleCmd.toHex();
-		log.info("获取血氧测量数据 hex:" + hex);
-		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
-				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
-		assertTrue(success);
-		Thread.sleep(5000);
+//		simpleCmd = new SimpleCmd();
+//		simpleCmd.setCmd(0x20);
+//		BloodOxygenSettingRequest bloodOxygenSettingRequest = new BloodOxygenSettingRequest();
+//		bloodOxygenSettingRequest.setSeconds(60);
+//		bloodOxygenSettingRequest.setOn(true);
+//		simpleCmd.setPayloadObject(bloodOxygenSettingRequest);
+//		hex = simpleCmd.toHex();
+//		log.info("设置血氧测量模式开关 hex:" + hex);
+//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+//		assertTrue(success);
+//		Thread.sleep(10000);
+//
+//		// 获取血氧测量模式开关状态
+//		simpleCmd = new SimpleCmd();
+//		simpleCmd.setCmd(0x21);
+//		hex = simpleCmd.toHex();
+//		log.info("获取血氧测量模式开关状态 hex:" + hex);
+//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+//		assertTrue(success);
+//		Thread.sleep(10000);
+//
+//		// 获取血氧测量数据
+//		simpleCmd = new SimpleCmd();
+//		simpleCmd.setCmd(0x22);
+//		hex = simpleCmd.toHex();
+//		log.info("获取血氧测量数据 hex:" + hex);
+//		success = hw805Handler.writeHex(gatewayMac, hw805Mac, HW805BandCmd.MAIN_SERVICE_UUID,
+//				HW805BandCmd.SIMPLE_WRITE_CHARACTERISTIC_UUID, hex, true);
+//		assertTrue(success);
+//		Thread.sleep(5000);
 
 	}
 

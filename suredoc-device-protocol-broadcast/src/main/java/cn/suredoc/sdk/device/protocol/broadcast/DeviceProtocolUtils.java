@@ -346,10 +346,6 @@ public class DeviceProtocolUtils {
 				dto.setMac(mac);
 				hrList.add(dto);
 			} else {
-				// 过滤无效数据
-				if (hrRecord.getHr() <= 0) {
-					continue;
-				}
 				HrRecordDetailDto dto = copy(hrRecord, HrRecordDetailDto.class);
 				dto.setTime(time);
 				if (rssi != null) {

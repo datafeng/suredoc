@@ -232,7 +232,7 @@ public class HW805BandCmd {
 							if (keyValueBuf.readableBytes() >= 2) {
 								// 当前温度
 								int temp = keyValueBuf.readShort();
-								log.info("当前温度：" + temp / 100);
+								log.info("当前温度：" + temp / 100.00 + ",原始值：" + temp);
 							}
 							break;
 						}

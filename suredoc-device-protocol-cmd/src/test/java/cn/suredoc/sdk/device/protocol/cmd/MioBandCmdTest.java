@@ -35,10 +35,10 @@ public class MioBandCmdTest {
 
 	@Test
 	public void buildReadDeviceBatteryRequest() {
-		TransportLayerData mtuRequest = MioBandCmd.buildReadDeviceBatteryRequest(0);
-		System.out.println("传输层：" + mtuRequest.toHex());
-		List<LinkLayerData> mtuLayer = mtuRequest.toLinkLayerData(23);
-		for (LinkLayerData linkLayerData : mtuLayer) {
+		TransportLayerData request = MioBandCmd.buildReadDeviceBatteryRequest(0);
+		System.out.println("传输层：" + request.toHex());
+		List<LinkLayerData> layerData = request.toLinkLayerData(23);
+		for (LinkLayerData linkLayerData : layerData) {
 			String message = linkLayerData.toHex();
 			System.out.println("链路层：" + message);
 		}

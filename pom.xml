@@ -7,6 +7,7 @@
 	<artifactId>suredoc-device-protocol-sdk-parent</artifactId>
 	<version>${revision}</version>
 	<packaging>pom</packaging>
+	<name>suredoc-device-protocol-sdk-parent</name>
 	<description>硕尔达设备蓝牙广播协议及连接协议，包含Mio Band手环，JC-*跳绳，mioPOD心率带</description>
 	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
 
@@ -315,7 +316,7 @@
 			<plugin>
 				<groupId>org.sonatype.central</groupId>
 				<artifactId>central-publishing-maven-plugin</artifactId>
-				<version>0.5.0</version>
+				<version>0.9.0</version>
 				<extensions>true</extensions>
 				<configuration>
 					<publishingServerId>central</publishingServerId>

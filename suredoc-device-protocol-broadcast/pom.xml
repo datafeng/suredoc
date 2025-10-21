@@ -10,6 +10,7 @@
 		<version>${revision}</version>
 	</parent>
 	<artifactId>suredoc-device-protocol-broadcast</artifactId>
+	<name>suredoc-device-protocol-broadcast</name>
 	<dependencies>
 		<dependency>
 			<groupId>cn.suredoc.sdk</groupId>

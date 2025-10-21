@@ -10,6 +10,7 @@
 		<version>${revision}</version>
 	</parent>
 	<artifactId>suredoc-device-protocol-base</artifactId>
+	<name>suredoc-device-protocol-base</name>
 	<dependencies>
 		<dependency>
 			<groupId>commons-codec</groupId>

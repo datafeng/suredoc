@@ -178,8 +178,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析应用层数据
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制字符串
+		 * @return 解析结果
 		 */
 		public static AppLayerData parseFromHex(String hex) {
 			AppLayerData data = new AppLayerData();
@@ -339,8 +339,8 @@ public class HW805BandCmd {
 		/**
 		 * 从传输层解析为应用层数据包
 		 * 
-		 * @param transportLayerDataList
-		 * @return
+		 * @param transportLayerDataList 传输层数据
+		 * @return 应用层数据
 		 */
 		public static AppLayerData parseFrom(List<TransportLayerData> transportLayerDataList) {
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -360,7 +360,6 @@ public class HW805BandCmd {
 		/**
 		 * 转换为传输层数据包
 		 * 
-		 * @param mtu mtu
 		 * @return 传输层数据包
 		 */
 		public List<TransportLayerData> toTransportLayerData() {
@@ -529,8 +528,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析传输层数据
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制字符串
+		 * @return 解析结果
 		 */
 		public static TransportLayerData parseFromHex(String hex) {
 			return parseFromByteArray(HexUtils.toByteArray(hex));
@@ -539,8 +538,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析传输层数据
 		 * 
-		 * @param byteArray
-		 * @return
+		 * @param byteArray 字节流
+		 * @return 解析结果
 		 */
 		public static TransportLayerData parseFromByteArray(byte[] byteArray) {
 			TransportLayerData data = new TransportLayerData();
@@ -744,8 +743,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析数据
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制字符串
+		 * @return 解析结果
 		 */
 		public static SimpleCmd parseFromHex(String hex) {
 			return parseFromByteArray(HexUtils.toByteArray(hex));
@@ -754,8 +753,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析数据
 		 * 
-		 * @param byteArray
-		 * @return
+		 * @param byteArray 字节流
+		 * @return 解析结果
 		 */
 		public static SimpleCmd parseFromByteArray(byte[] byteArray) {
 			SimpleCmd data = new SimpleCmd();
@@ -845,8 +844,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析数据
 		 * 
-		 * @param hex
-		 * @return
+		 * @param hex 十六进制字符串
+		 * @return 实时心率
 		 */
 		public static RealTimeHeartRate parseFromHex(String hex) {
 			return parseFromByteArray(HexUtils.toByteArray(hex));
@@ -855,8 +854,8 @@ public class HW805BandCmd {
 		/**
 		 * 解析数据
 		 * 
-		 * @param byteArray
-		 * @return
+		 * @param byteArray 字节流
+		 * @return 实时心率
 		 */
 		public static RealTimeHeartRate parseFromByteArray(byte[] byteArray) {
 			RealTimeHeartRate data = new RealTimeHeartRate();

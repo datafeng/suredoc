@@ -47,7 +47,9 @@ public class DiTask implements Serializable {
 
 		手环OTA(7),
 		
-		拉取跳绳数据(8)
+		拉取跳绳数据(8),
+		
+		读取MioPOD电量(9)
 
 		;
 

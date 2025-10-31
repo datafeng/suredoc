@@ -45,6 +45,14 @@ public class GatewayMqttMessage implements Serializable {
 		case "data.notification":
 			mqttMessage.setData(jsonObject.getJSONArray("data").toJavaList(DeviceNotificationEvent.class));
 			break;
+		case "api_reply":
+			JSONObject apiReplyData = jsonObject.getJSONObject("data");
+			mqttMessage.setData(apiReplyData == null ? null : apiReplyData.toJavaObject(ApiReplyData.class));
+			break;
+		case "api":
+			JSONObject apiActionData = jsonObject.getJSONObject("data");
+			mqttMessage.setData(apiActionData == null ? null : apiActionData.toJavaObject(ApiActionData.class));
+			break;
 		}
 		return mqttMessage;
 	}

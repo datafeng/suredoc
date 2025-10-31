@@ -523,4 +523,17 @@ public class MiopodHandler extends BaseMqttTest {
 		return connectBleDevice(gatewayMac, mac, options);
 	}
 
+	/**
+	 * 通过基站读取已连接的蓝牙设备指定特征的值
+	 * 
+	 * @param gatewayMac         基站MAC
+	 * @param mac                蓝牙设备MAC
+	 * @param serviceUuid        要读取数据的服务UUID
+	 * @param characteristicUuid 要读取数据的特征UUID
+	 * @return
+	 */
+	public boolean readValue(String gatewayMac, String mac, String serviceUuid, String characteristicUuid) {
+		return super.readValue(gatewayMac, mac, serviceUuid, characteristicUuid);
+	}
+
 }

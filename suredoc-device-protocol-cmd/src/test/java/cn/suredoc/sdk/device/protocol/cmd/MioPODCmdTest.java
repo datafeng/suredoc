@@ -1,5 +1,8 @@
 package cn.suredoc.sdk.device.protocol.cmd;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.Arrays;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -68,6 +71,15 @@ public class MioPODCmdTest {
 	@Test
 	public void identification() {
 		System.out.println(MioPODCmd.identification(1));
+	}
+
+	@Test
+	public void testApiUrl() {
+		String apiUrl = "/gatt/nodes/F5:0B:33:8C:DA:B1/services/0000180f-0000-1000-8000-00805f9b34fb/characteristics/00002a19-0000-1000-8000-00805f9b34fb/value";
+		assertTrue(apiUrl.matches("^/gatt/nodes/[\\w:]{17}/services/[\\w-]{36}/characteristics/[\\w-]{36}/value$"));
+		String mac = apiUrl.split("/")[3].replaceAll(":", "");
+		System.out.println(mac);
+		assertEquals("F50B338CDAB1", mac);
 	}
 
 }

@@ -27,12 +27,14 @@ import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AckType;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AppLayerKeyValueData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd;
-import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd.BloodOxygenSettingRequest;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
+import cn.suredoc.sdk.device.protocol.constants.CommonUUID;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent.ConnectionState;
+import cn.suredoc.sdk.device.protocol.di.model.mqtt.ApiReplyData;
+import cn.suredoc.sdk.device.protocol.di.model.mqtt.ApiReplyData.ApiReplyBody;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.DeviceConnectionState;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.DeviceNotificationEvent;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
@@ -126,6 +128,34 @@ public class MqttTest extends BaseMqttTest {
 //		for (BlobData cmd : shakeSetting) {
 //			this.writeHex(gatewayMac, miopodMac, MioPODCmd.POST_WRITE_HANDLE, cmd.toHex());
 //		}
+	}
+
+	/**
+	 * <b>获取心率带电量</b><br>
+	 * JDK11+<br>
+	 * 启动参数示例：
+	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E314A8 -DmiopodMac=F50B338CDAB1</code>
+	 */
+	@Test
+	public void getMiopodBatteryLevel() throws Exception {
+		if (StringUtils.isAnyEmpty(gatewayMac, miopodMac)) {
+			throw new IllegalArgumentException("gatewayMac and miopodMac is required.");
+		}
+		// 连接心率带，异步
+		boolean connected = miopodHandler.connectMioPOD(gatewayMac, miopodMac);
+		if (!connected) {
+			return;
+		}
+		// 休眠一会，等待连接完成
+		Thread.sleep(3000);
+
+		// 订阅通知 响应数据handle=51
+		boolean success = false;
+		// 异步
+		success = miopodHandler.readValue(gatewayMac, miopodMac, CommonUUID.BATTERY_LEVEL_SERVICE_UUID,
+				CommonUUID.BATTERY_LEVEL_CHARACTERISTIC_UUID);
+		assertTrue(success);
+		Thread.sleep(3000);
 	}
 
 	/**
@@ -425,7 +455,26 @@ public class MqttTest extends BaseMqttTest {
 				break;
 			}
 			case "api_reply":
+				log.info(msg);
 				// API响应 TODO
+				ApiReplyData apiReplyData = (ApiReplyData) gatewayMqttMessage.getData();
+				if (apiReplyData != null && apiReplyData.getBody() != null) {
+					ApiReplyBody apiReplyBody = apiReplyData.getBody();
+					if (StringUtils.equals(apiReplyBody.getService(), CommonUUID.BATTERY_LEVEL_SERVICE_UUID)
+							&& StringUtils.equals(apiReplyBody.getCharacteristic(),
+									CommonUUID.BATTERY_LEVEL_CHARACTERISTIC_UUID)) {
+						String batteryLevelHex = apiReplyBody.getValue();
+						if (!StringUtils.isEmpty(batteryLevelHex)) {
+							Integer batteryLevel = null;
+							try {
+								batteryLevel = Integer.parseInt(batteryLevelHex, 16);
+							} catch (Exception e) {
+								log.warn(e.getMessage());
+							}
+							log.info("电量：{}", batteryLevel);
+						}
+					}
+				}
 				break;
 			case "heartbeat": {
 				// 心跳请求

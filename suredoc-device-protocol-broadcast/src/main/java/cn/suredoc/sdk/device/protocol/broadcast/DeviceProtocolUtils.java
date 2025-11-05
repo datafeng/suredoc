@@ -252,8 +252,8 @@ public class DeviceProtocolUtils {
 	 */
 	private static Date parseTimestamp(String timestamp, Date uploadTime) {
 		Date time = parseTimestamp(timestamp);
-		// 基站时间可能未同步，如果基站时间与上传数据的时间相差5分钟以上，时间取上传数据的时间
-		if (time == null || time.before(DateUtils.addMinutes(uploadTime, -5))) {
+		// 基站时间可能未同步，如果基站时间与上传数据的时间延迟5分钟以上，或者基站时间是未来时间，时间取上传数据的时间
+		if (time == null || time.before(DateUtils.addMinutes(uploadTime, -5)) || time.after(new Date())) {
 			return uploadTime;
 		}
 		return time;

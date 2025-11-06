@@ -146,7 +146,7 @@ public class DeviceProtocolUtils {
 			}
 		});
 		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(miopodHrList)
-				&& CollectionUtils.isEmpty(ropeList)) {
+				&& CollectionUtils.isEmpty(ropeList) && CollectionUtils.isEmpty(hw805HrList)) {
 			return null;
 		}
 		BleRecordDto result = new BleRecordDto();
@@ -176,22 +176,16 @@ public class DeviceProtocolUtils {
 		if (StringUtils.isEmpty(name) || CollectionUtils.isEmpty(list)) {
 			return null;
 		}
-		// 手环+心率带数据
-		List<HrRecordDetailDto> hrList = new ArrayList<>();
 		// 手环数据
-		List<HrRecordDetailDto> bandDataList;
+		List<HrRecordDetailDto> bandDataList = null;
 		// 跳绳数据
 		List<RopeRecordDetailDto> ropeList = null;
-
 		// 心率带数据
-		List<HrRecordDetailDto> miopodHrList = new ArrayList<>();
+		List<HrRecordDetailDto> miopodHrList = null;
 		// HW805心率带数据
-		List<HrRecordDetailDto> hw805HrList = new ArrayList<>();
+		List<HrRecordDetailDto> hw805HrList = null;
 		if (Pattern.matches(miobandRegex, name)) {// Mio手环:Mio Band,Mio xxx
 			bandDataList = parseMioBandData(list, uploadTime);
-			if (!CollectionUtils.isEmpty(bandDataList)) {
-				hrList.addAll(bandDataList);
-			}
 		} else if (Pattern.matches(ropeNameRegex, name)) {// 跳绳数据
 			ropeList = parseRopeData(list, uploadTime);
 		} else if (Pattern.matches(miopodNameRegex, name)) {// 心率带
@@ -199,13 +193,13 @@ public class DeviceProtocolUtils {
 		} else if (Pattern.matches(DEFAULT_HW805_NAME_REGEX, name)) {// HW805心率带
 			hw805HrList = parseHW805Data(list, uploadTime);
 		}
-		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(ropeList)
+		if (CollectionUtils.isEmpty(bandDataList) && CollectionUtils.isEmpty(ropeList)
 				&& CollectionUtils.isEmpty(miopodHrList) && CollectionUtils.isEmpty(hw805HrList)) {
 			return null;
 		}
 		BleRecordDto data = new BleRecordDto();
 		data.setRopeList(ropeList);
-		data.setHrList(hrList);
+		data.setHrList(bandDataList);
 		data.setMiopodHrList(miopodHrList);
 		data.setHw805HrList(hw805HrList);
 		return data;

@@ -37,7 +37,22 @@ public class EWUtils {
 	 * @param jsonString
 	 * @return
 	 */
-	public static BleRecordDto parseBleData(String jsonString) {
+	public static BleRecordDto parseBleData(final String jsonString) {
+		return parseBleData(jsonString, DeviceProtocolUtils.DEFAULT_MIOBAND_NAME_REGEX,
+				DeviceProtocolUtils.DEFAULT_ROPE_NAME_REGEX, DeviceProtocolUtils.DEFAULT_MIOPOD_NAME_REGEX);
+	}
+
+	/**
+	 * 解析广播数据
+	 * 
+	 * @param jsonString
+	 * @param miobandRegex    手环广播名正则，例：Mio .*
+	 * @param ropeNameRegex   跳绳广播名正则，例：JC-.*
+	 * @param miopodNameRegex 心率带广播名正则，例：mioPOD .*
+	 * @return
+	 */
+	public static BleRecordDto parseBleData(final String jsonString, final String miobandRegex, final String ropeNameRegex,
+			final String miopodNameRegex) {
 		if (StringUtils.isEmpty(jsonString)) {
 			return null;
 		}
@@ -105,7 +120,8 @@ public class EWUtils {
 			return null;
 		}
 		final Date uploadTimestamp = uploadTime;
-		return parseDeviceJsonData(jsonObjectList, uploadTimestamp, hubTime, gatewayMac);
+		return parseDeviceJsonData(jsonObjectList, uploadTimestamp, hubTime, gatewayMac, miobandRegex, ropeNameRegex,
+				miopodNameRegex);
 	}
 
 	/**
@@ -118,7 +134,7 @@ public class EWUtils {
 	 * @return
 	 */
 	private static BleRecordDto parseDeviceJsonData(List<JSONObject> list, Date uploadTime, Date time,
-			String gatewayMac) {
+			String gatewayMac, String miobandRegex, String ropeNameRegex, String miopodNameRegex) {
 		if (CollectionUtils.isEmpty(list)) {
 			return null;
 		}
@@ -144,7 +160,7 @@ public class EWUtils {
 			}
 			String scanData = jsonObj.getString("rsp");
 			// 手环数据
-			if (Pattern.matches(DeviceProtocolUtils.DEFAULT_MIOBAND_NAME_REGEX, name)) {
+			if (Pattern.matches(miobandRegex, name)) {
 				HrRecordDto mioBandRecord = DeviceProtocolDecoder.decodeMioBandRecord(adData);
 				// 过滤无效数据
 				if (mioBandRecord == null || mioBandRecord.getHr() <= 0) {
@@ -157,7 +173,7 @@ public class EWUtils {
 					dto.setRssi(rssi);
 				}
 				hrList.add(dto);
-			} else if (Pattern.matches(DeviceProtocolUtils.DEFAULT_ROPE_NAME_REGEX, name)) {
+			} else if (Pattern.matches(ropeNameRegex, name)) {
 				if (StringUtils.isEmpty(scanData)) {
 					continue;
 				}
@@ -176,7 +192,7 @@ public class EWUtils {
 					dto.setRssi(rssi);
 				}
 				ropeList.add(dto);
-			} else if (Pattern.matches(DeviceProtocolUtils.DEFAULT_MIOPOD_NAME_REGEX, name)) {
+			} else if (Pattern.matches(miopodNameRegex, name)) {
 				if (StringUtils.isEmpty(scanData)) {
 					continue;
 				}

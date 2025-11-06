@@ -91,7 +91,7 @@ public class DeviceProtocolUtils {
 				if (payloadValidator.getType() == Type.Array) {
 					jsonArray = jsonData.getJSONArray("payload");
 				} else if (payloadValidator.getType() == Type.Object) {
-					return EWUtils.parseBleData(jsonString);
+					return EWUtils.parseBleData(jsonString, miobandRegex, ropeNameRegex, miopodNameRegex);
 				} else {
 					return null;
 				}
@@ -117,7 +117,7 @@ public class DeviceProtocolUtils {
 		JSONObject firstObj = jsonObjectList.get(0);
 		// easyway gateway
 		if (firstObj.containsKey("id") && (jsonData == null || !jsonData.containsKey("action"))) {
-			return EWUtils.parseBleData(jsonString);
+			return EWUtils.parseBleData(jsonString, miobandRegex, ropeNameRegex, miopodNameRegex);
 		}
 		final Date uploadTimestamp = uploadTime;
 		// 手环数据
@@ -130,8 +130,8 @@ public class DeviceProtocolUtils {
 		List<RopeRecordDetailDto> ropeList = new ArrayList<>();
 
 		jsonObjectList.stream().collect(Collectors.groupingBy(json -> json.getString("name"))).forEach((k, v) -> {
-			BleRecordDto bleRecord = parseDeviceJsonDataByName(miobandRegex, ropeNameRegex, miopodNameRegex,
-					k, v, uploadTimestamp);
+			BleRecordDto bleRecord = parseDeviceJsonDataByName(miobandRegex, ropeNameRegex, miopodNameRegex, k, v,
+					uploadTimestamp);
 			if (bleRecord != null && !CollectionUtils.isEmpty(bleRecord.getHrList())) {
 				hrList.addAll(bleRecord.getHrList());
 			}

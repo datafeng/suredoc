@@ -4,6 +4,7 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -127,6 +128,8 @@ public class EWUtils {
 		List<HrRecordDetailDto> miopodHrList = new ArrayList<>();
 		// 跳绳数据
 		List<RopeRecordDetailDto> ropeList = new ArrayList<>();
+		// HW805心率带数据
+		List<HrRecordDetailDto> hw805HrList = new ArrayList<>();
 		for (JSONObject jsonObj : list) {
 			// 需要解析的数据
 			String adData = jsonObj.getString("adv");
@@ -141,27 +144,20 @@ public class EWUtils {
 			}
 			String scanData = jsonObj.getString("rsp");
 			// 手环数据
-			if (name.startsWith("Mio")) {
+			if (Pattern.matches(DeviceProtocolUtils.DEFAULT_MIOBAND_NAME_REGEX, name)) {
 				HrRecordDto mioBandRecord = DeviceProtocolDecoder.decodeMioBandRecord(adData);
-				if (mioBandRecord == null && rssi != null) {
-					HrRecordDetailDto dto = new HrRecordDetailDto();
-					dto.setTime(time);
-					dto.setRssi(rssi);
-					dto.setMac(mac);
-					hrList.add(dto);
-				} else {
-					// 过滤无效数据
-					if (mioBandRecord.getHr() <= 0) {
-						continue;
-					}
-					HrRecordDetailDto dto = copy(mioBandRecord, HrRecordDetailDto.class);
-					dto.setTime(time);
-					if (rssi != null) {
-						dto.setRssi(rssi);
-					}
-					hrList.add(dto);
+				// 过滤无效数据
+				if (mioBandRecord == null || mioBandRecord.getHr() <= 0) {
+					continue;
 				}
-			} else if (name.startsWith("JC-")) {
+				HrRecordDetailDto dto = copy(mioBandRecord, HrRecordDetailDto.class);
+				dto.setMac(mac);
+				dto.setTime(time);
+				if (rssi != null) {
+					dto.setRssi(rssi);
+				}
+				hrList.add(dto);
+			} else if (Pattern.matches(DeviceProtocolUtils.DEFAULT_ROPE_NAME_REGEX, name)) {
 				if (StringUtils.isEmpty(scanData)) {
 					continue;
 				}
@@ -180,42 +176,51 @@ public class EWUtils {
 					dto.setRssi(rssi);
 				}
 				ropeList.add(dto);
-			} else if (name.startsWith("mioPOD")) {
+			} else if (Pattern.matches(DeviceProtocolUtils.DEFAULT_MIOPOD_NAME_REGEX, name)) {
 				if (StringUtils.isEmpty(scanData)) {
 					continue;
 				}
 				Integer hr = DeviceProtocolDecoder.decodeMioPodHr(scanData);
 				if (hr == null || hr.intValue() == 0) {
-					if (rssi == null) {
-						continue;
-					}
-					HrRecordDetailDto lessonRealTimeHrDto = new HrRecordDetailDto();
-					lessonRealTimeHrDto.setTime(time);
-					lessonRealTimeHrDto.setRssi(rssi);
-					lessonRealTimeHrDto.setMac(mac);
-					miopodHrList.add(lessonRealTimeHrDto);
-				} else {
-					HrRecordDetailDto lessonRealTimeHrDto = new HrRecordDetailDto();
-					// 设置hr
-					lessonRealTimeHrDto.setHr(hr);
-					lessonRealTimeHrDto.setTime(time);
-					lessonRealTimeHrDto.setMac(mac);
-					if (rssi != null) {
-						lessonRealTimeHrDto.setRssi(rssi);
-					}
-					miopodHrList.add(lessonRealTimeHrDto);
+					continue;
 				}
+				HrRecordDetailDto hrRecord = new HrRecordDetailDto();
+				// 设置hr
+				hrRecord.setHr(hr);
+				hrRecord.setTime(time);
+				hrRecord.setMac(mac);
+				if (rssi != null) {
+					hrRecord.setRssi(rssi);
+				}
+				miopodHrList.add(hrRecord);
+			} else if (Pattern.matches(DeviceProtocolUtils.DEFAULT_HW805_NAME_REGEX, name)) {
+				if (StringUtils.isEmpty(adData)) {
+					continue;
+				}
+				HrRecordDto hrRecord = DeviceProtocolDecoder.decodeHW805Record(adData);
+				// 过滤无效数据
+				if (hrRecord == null || hrRecord.getHr() <= 0) {
+					continue;
+				}
+				HrRecordDetailDto dto = copy(hrRecord, HrRecordDetailDto.class);
+				dto.setMac(mac);
+				dto.setTime(time);
+				if (rssi != null) {
+					dto.setRssi(rssi);
+				}
+				hw805HrList.add(dto);
 			}
 
 		}
 		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(ropeList)
-				&& CollectionUtils.isEmpty(miopodHrList)) {
+				&& CollectionUtils.isEmpty(miopodHrList) && CollectionUtils.isEmpty(hw805HrList)) {
 			return null;
 		}
 		BleRecordDto result = new BleRecordDto();
 		result.setHrList(hrList);
 		result.setRopeList(ropeList);
 		result.setMiopodHrList(miopodHrList);
+		result.setHw805HrList(hw805HrList);
 		result.setUploadTime(uploadTime);
 		result.setGatewayMac(gatewayMac);
 		// 不可用于连接
@@ -257,7 +262,7 @@ public class EWUtils {
 	private static Date parseTimestamp(String timestamp, Date uploadTime) {
 		Date time = parseTimestamp(timestamp);
 		// 基站时间可能未同步，如果基站时间与上传数据的时间相差5分钟以上，时间取上传数据的时间
-		if (time == null || time.before(DateUtils.addMinutes(uploadTime, -5))) {
+		if (time == null || time.before(DateUtils.addMinutes(uploadTime, -5)) || time.after(uploadTime)) {
 			return uploadTime;
 		}
 		return time;

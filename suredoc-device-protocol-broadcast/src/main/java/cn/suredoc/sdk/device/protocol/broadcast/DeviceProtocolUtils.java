@@ -130,19 +130,19 @@ public class DeviceProtocolUtils {
 		List<RopeRecordDetailDto> ropeList = new ArrayList<>();
 
 		jsonObjectList.stream().collect(Collectors.groupingBy(json -> json.getString("name"))).forEach((k, v) -> {
-			BleRecordDto dealDeviceClassData = parseDeviceJsonDataByName(miobandRegex, ropeNameRegex, miopodNameRegex,
+			BleRecordDto bleRecord = parseDeviceJsonDataByName(miobandRegex, ropeNameRegex, miopodNameRegex,
 					k, v, uploadTimestamp);
-			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getHrList())) {
-				hrList.addAll(dealDeviceClassData.getHrList());
+			if (bleRecord != null && !CollectionUtils.isEmpty(bleRecord.getHrList())) {
+				hrList.addAll(bleRecord.getHrList());
 			}
-			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getMiopodHrList())) {
-				miopodHrList.addAll(dealDeviceClassData.getMiopodHrList());
+			if (bleRecord != null && !CollectionUtils.isEmpty(bleRecord.getMiopodHrList())) {
+				miopodHrList.addAll(bleRecord.getMiopodHrList());
 			}
-			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getRopeList())) {
-				ropeList.addAll(dealDeviceClassData.getRopeList());
+			if (bleRecord != null && !CollectionUtils.isEmpty(bleRecord.getRopeList())) {
+				ropeList.addAll(bleRecord.getRopeList());
 			}
-			if (dealDeviceClassData != null && !CollectionUtils.isEmpty(dealDeviceClassData.getHw805HrList())) {
-				hw805HrList.addAll(dealDeviceClassData.getHw805HrList());
+			if (bleRecord != null && !CollectionUtils.isEmpty(bleRecord.getHw805HrList())) {
+				hw805HrList.addAll(bleRecord.getHw805HrList());
 			}
 		});
 		if (CollectionUtils.isEmpty(hrList) && CollectionUtils.isEmpty(miopodHrList)

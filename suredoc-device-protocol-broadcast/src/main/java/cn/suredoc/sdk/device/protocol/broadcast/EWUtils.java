@@ -51,8 +51,8 @@ public class EWUtils {
 	 * @param miopodNameRegex 心率带广播名正则，例：mioPOD .*
 	 * @return
 	 */
-	public static BleRecordDto parseBleData(final String jsonString, final String miobandRegex, final String ropeNameRegex,
-			final String miopodNameRegex) {
+	public static BleRecordDto parseBleData(final String jsonString, final String miobandRegex,
+			final String ropeNameRegex, final String miopodNameRegex) {
 		if (StringUtils.isEmpty(jsonString)) {
 			return null;
 		}
@@ -179,12 +179,10 @@ public class EWUtils {
 				}
 				RopeRecordDto ropeData = DeviceProtocolDecoder.decodeRopeData(scanData);
 				if (ropeData == null) {
-					continue;
-				}
-				// 模式，0：倒计时跳，1：倒计数跳，2：自由跳，3：团队测试模式
-				// 广播只处理倒计时跳与团队测试模式
-				if (ropeData.getMode() != 0 && ropeData.getMode() != 3) {
-					continue;
+					ropeData = DeviceProtocolDecoder.decodeRopeData(adData);
+					if (ropeData == null) {
+						continue;
+					}
 				}
 				RopeRecordDetailDto dto = copy(ropeData, RopeRecordDetailDto.class);
 				dto.setTime(time);

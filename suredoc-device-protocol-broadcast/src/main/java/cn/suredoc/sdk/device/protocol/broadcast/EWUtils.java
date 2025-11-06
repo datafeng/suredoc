@@ -174,7 +174,7 @@ public class EWUtils {
 				}
 				hrList.add(dto);
 			} else if (Pattern.matches(ropeNameRegex, name)) {
-				if (StringUtils.isEmpty(scanData)) {
+				if (StringUtils.isEmpty(scanData) && StringUtils.isEmpty(adData)) {
 					continue;
 				}
 				RopeRecordDto ropeData = DeviceProtocolDecoder.decodeRopeData(scanData);

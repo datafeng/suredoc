@@ -89,8 +89,8 @@ public class RopeCmd {
 	/**
 	 * 计算校验码
 	 * 
-	 * @param bytes
-	 * @return
+	 * @param bytes 字节流
+	 * @return 校验码
 	 */
 	public static int getVerifyCode(byte[] bytes) {
 		int verifyCode = 0;
@@ -106,8 +106,9 @@ public class RopeCmd {
 	/**
 	 * 计算校验码
 	 * 
-	 * @param payload
-	 * @return
+	 * @param cmd     命令字
+	 * @param payload 包体
+	 * @return 校验码
 	 */
 	public static int getVerifyCode(int cmd, byte[] payload) {
 		ByteBuf buf = null;
@@ -462,9 +463,9 @@ public class RopeCmd {
 		/**
 		 * OTA头信息
 		 * 
-		 * @param projectNumber
-		 * @param applicationVersion
-		 * @param firmwareCrc16
+		 * @param projectNumber      项目编号
+		 * @param applicationVersion 应用版本
+		 * @param firmwareCrc16      固件校验码
 		 * @return OTA头信息
 		 */
 		public static String generateOtaHeaderInfoCmd(int projectNumber, int applicationVersion, int firmwareCrc16) {

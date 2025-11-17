@@ -10,6 +10,7 @@
 		<version>${revision}</version>
 	</parent>
 	<artifactId>suredoc-device-protocol-sdk</artifactId>
+	<name>suredoc-device-protocol-sdk</name>
 	<packaging>pom</packaging>
 	<dependencies>
 		<dependency>

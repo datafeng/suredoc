@@ -333,7 +333,7 @@ public class DeviceProtocolUtils {
 				continue;
 			}
 			String mac = bdaddr.replaceAll(":", "");
-			if (hrRecord == null && rssi != null) {
+			if (hrRecord == null) {
 				HrRecordDetailDto dto = new HrRecordDetailDto();
 				dto.setTime(time);
 				dto.setRssi(rssi);
@@ -342,9 +342,8 @@ public class DeviceProtocolUtils {
 			} else {
 				HrRecordDetailDto dto = copy(hrRecord, HrRecordDetailDto.class);
 				dto.setTime(time);
-				if (rssi != null) {
-					dto.setRssi(rssi);
-				}
+				dto.setMac(mac);
+				dto.setRssi(rssi);
 				hrList.add(dto);
 			}
 		}

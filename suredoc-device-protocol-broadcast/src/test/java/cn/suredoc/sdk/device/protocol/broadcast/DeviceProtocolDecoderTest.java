@@ -12,7 +12,9 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 
 import cn.hutool.core.util.RandomUtil;
+import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
 import cn.suredoc.sdk.device.protocol.broadcast.dto.RopeRecordDto;
+import cn.suredoc.sdk.device.protocol.broadcast.dto.YanHeBandRecordDto;
 import cn.suredoc.sdk.device.protocol.cmd.RopeCmd;
 import cn.suredoc.sdk.device.protocol.dto.RopeRecordA2Dto;
 
@@ -81,6 +83,13 @@ public class DeviceProtocolDecoderTest {
 		int i = Integer.valueOf(str3.concat(str5), 2);
 		System.out.println(i);
 		System.out.println(Integer.toHexString(i));
+	}
+
+	@Test
+	public void decodeYanHeRecord() {
+		YanHeBandRecordDto decodeYanHeRecord = DeviceProtocolDecoder
+				.decodeYanHeRecord("14FFD10859303036594D32333135303033333700010809594D3030333337");
+		System.out.println(JsonUtils.toJson(decodeYanHeRecord));
 	}
 
 }

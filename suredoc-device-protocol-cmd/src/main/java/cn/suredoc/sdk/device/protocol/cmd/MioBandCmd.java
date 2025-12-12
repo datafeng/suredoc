@@ -3,6 +3,7 @@ package cn.suredoc.sdk.device.protocol.cmd;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -13,6 +14,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 
+import com.google.protobuf.ByteString;
 import com.google.protobuf.InvalidProtocolBufferException;
 
 import cn.hutool.core.util.ArrayUtil;
@@ -22,6 +24,9 @@ import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.ActiveDataPacket_t;
+import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.BindReq_t;
+import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.BindReq_t.Builder;
+import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.BindResult_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.ConnectNegotiationParm_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.DayActiveData_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.FileChunkSendResponse;
@@ -38,6 +43,7 @@ import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.Spo2DataPacket_
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.SportDescription_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.SportDetail_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.Time_t;
+import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.UnbindReq_t;
 import cn.suredoc.sdk.device.protocol.protobuf.utils.ProtobufUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
@@ -1064,6 +1070,79 @@ public class MioBandCmd {
 		byte[] payload = FileSendComplete_t.newBuilder().setTaskId(taskId).setErrorCode(errorCode).build()
 				.toByteArray();
 		return TransportLayerData.response(seq, new CmdData(8, 5 + 0x80, payload).toByteArray());
+	}
+
+	/**
+	 * 获取绑定状态指令
+	 * 
+	 * @param seq 序列号
+	 * @return 获取绑定状态指令
+	 */
+	public static TransportLayerData buildGetBindingStatusRequest(int seq) {
+		return TransportLayerData.request(seq, new CmdData(0, 3).toByteArray());
+	}
+
+	/**
+	 * 绑定设备指令
+	 * 
+	 * @param seq       序列号
+	 * @param account   绑定账号或使用账号生成的唯一编码串，设备用与储存和对比
+	 * @param masterMac 6个字节手机mac地址，可为空
+	 * @return 绑定设备指令
+	 */
+	public static TransportLayerData buildBindRequest(int seq, String account, String masterMac) {
+		Builder builder = BindReq_t.newBuilder().setAccount(account);
+		if (!StringUtils.isEmpty(masterMac)) {
+			try {
+				builder.setMasterMac(ByteString.copyFrom(masterMac, "UTF-8"));
+			} catch (UnsupportedEncodingException e) {
+				throw new RuntimeException(e);
+			}
+		}
+		byte[] payload = builder.build().toByteArray();
+		return TransportLayerData.request(seq, new CmdData(0, 4, payload).toByteArray());
+	}
+
+	/**
+	 * 绑定响应指令
+	 * 
+	 * @param seq 序列号
+	 * @return 绑定响应指令
+	 */
+	public static TransportLayerData buildBindConfirmResponse(int seq) {
+		return TransportLayerData.request(seq, new CmdData(0, 5 + 0x80).toByteArray());
+	}
+
+	/**
+	 * 下发绑定结果指令
+	 * 
+	 * @param seq        序列号
+	 * @param bindResult 绑定结果，true成功，false失败
+	 * @param errorMsg   手机自定义错误消息，可选字段
+	 * @return 下发绑定结果指令
+	 */
+	public static TransportLayerData buildBindResultRequest(int seq, boolean bindResult, String errorMsg) {
+		cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.BindResult_t.Builder builder = BindResult_t
+				.newBuilder().setBindResult(bindResult);
+		if (!StringUtils.isEmpty(errorMsg)) {
+			builder.setErrorMsg(errorMsg);
+		}
+		byte[] payload = builder.build().toByteArray();
+		return TransportLayerData.request(seq, new CmdData(0, 6, payload).toByteArray());
+	}
+
+	/**
+	 * 解除绑定设备指令
+	 * 
+	 * @param seq     序列号
+	 * @param account 绑定账号或使用账号生成的唯一编码串，设备用与储存和对比
+	 * @return 解除绑定设备指令
+	 */
+	public static TransportLayerData buildUnBindRequest(int seq, String account) {
+		cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.UnbindReq_t.Builder builder = UnbindReq_t.newBuilder()
+				.setAccount(account);
+		byte[] payload = builder.build().toByteArray();
+		return TransportLayerData.request(seq, new CmdData(0, 7, payload).toByteArray());
 	}
 
 	/**

@@ -32,6 +32,14 @@ public class DeviceProtocolUtils {
 	public static final String DEFAULT_ROPE_NAME_REGEX = "JC-.*";
 	public static final String DEFAULT_MIOPOD_NAME_REGEX = "mioPOD .*";
 	public static final String DEFAULT_HW805_NAME_REGEX = "HW805-.*";
+	// 手环广播服务UUID
+	public static final String MIOBAND_UUID = "ac00";
+	// 跳绳广播服务UUID
+	public static final String ROPE_UUID = "ffd0";
+	// 研和手表广播服务UUID
+	public static final String YANHE_UUID = "fe51";
+	// 心率广播服务UUID，HW805、mioPOD
+	public static final String HEART_RATE_UUID = "18d0";
 
 	/**
 	 * 解析广播数据
@@ -193,6 +201,8 @@ public class DeviceProtocolUtils {
 		} else if (Pattern.matches(DEFAULT_HW805_NAME_REGEX, name)) {// HW805心率带
 			hw805HrList = parseHW805Data(list, uploadTime);
 		}
+		// TODO unknown
+
 		if (CollectionUtils.isEmpty(bandDataList) && CollectionUtils.isEmpty(ropeList)
 				&& CollectionUtils.isEmpty(miopodHrList) && CollectionUtils.isEmpty(hw805HrList)) {
 			return null;

@@ -192,4 +192,15 @@ public class DeviceProtocolUtilsTest {
 		assertNotNull(bleData.getHrList());
 	}
 
+	@Test
+	public void testParseSuredocBleDataMqtt3() {
+		String jsonString = "{\"id\":\"\",\"action\":\"data.scan\",\"timestamp\":599413,\"gateway\":\"CC:1B:E0:E3:14:A8\",\"data\":[{\"bdaddrs\":[{\"bdaddr\":\"D0:63:43:DA:EE:A9\",\"bdaddrType\":\"random\"}],\"rssi\":-50,\"evtType\":4,\"name\":\"YM00337\",\"scanData\":\"14FFD10859303036594D32333135303033333700010809594D3030333337\"}]}";
+		BleRecordDto bleData = DeviceProtocolUtils.parseBleData(jsonString);
+		System.out.println(JSON.toJSONString(bleData));
+		assertNotNull(bleData);
+		assertNotNull(bleData.getGatewayMac());
+		assertNotNull(bleData.getUploadTime());
+//		assertNotNull(bleData.getHrList());
+	}
+
 }

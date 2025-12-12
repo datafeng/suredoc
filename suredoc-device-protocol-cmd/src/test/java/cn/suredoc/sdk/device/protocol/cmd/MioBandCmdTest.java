@@ -12,6 +12,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import cn.hutool.core.util.ArrayUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
+import cn.suredoc.sdk.device.protocol.base.utils.UUIDUtils;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.CmdData;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.LinkLayerData;
 import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData;
@@ -36,6 +37,18 @@ public class MioBandCmdTest {
 	@Test
 	public void buildReadDeviceBatteryRequest() {
 		TransportLayerData request = MioBandCmd.buildReadDeviceBatteryRequest(0);
+		System.out.println("传输层：" + request.toHex());
+		List<LinkLayerData> layerData = request.toLinkLayerData(23);
+		for (LinkLayerData linkLayerData : layerData) {
+			String message = linkLayerData.toHex();
+			System.out.println("链路层：" + message);
+		}
+
+	}
+
+	@Test
+	public void buildBindRequest() {
+		TransportLayerData request = MioBandCmd.buildBindRequest(0, UUIDUtils.uuid(), "");
 		System.out.println("传输层：" + request.toHex());
 		List<LinkLayerData> layerData = request.toLinkLayerData(23);
 		for (LinkLayerData linkLayerData : layerData) {

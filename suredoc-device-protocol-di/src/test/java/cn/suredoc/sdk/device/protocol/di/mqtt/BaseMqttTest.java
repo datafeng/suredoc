@@ -276,4 +276,18 @@ public class BaseMqttTest {
 		options.put("type", "random");
 		return connectBleDevice(gatewayMac, mac, options);
 	}
+	
+	/**
+	 * 打开已连接的蓝牙设备数据通知(需ACK)
+	 * 
+	 * @param gatewayMac         基站MAC
+	 * @param mac                蓝牙设备MAC
+	 * @param serviceUuid        写入数据的服务UUID
+	 * @param characteristicUuid 写入数据的特征UUID关联
+	 * @return
+	 */
+	public boolean openIndication(String gatewayMac, String mac, String serviceUuid, String characteristicUuid) {
+		return writeHex(gatewayMac, mac, serviceUuid, characteristicUuid, DIClient.OPEN_INDICATION_VALUE, false);
+	}
+
 }

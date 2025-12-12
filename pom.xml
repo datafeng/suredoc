@@ -8,11 +8,11 @@
 	<version>${revision}</version>
 	<packaging>pom</packaging>
 	<name>suredoc-device-protocol-sdk-parent</name>
-	<description>硕尔达设备蓝牙广播协议及连接协议，包含Mio Band手环，JC-*跳绳，mioPOD心率带</description>
+	<description>硕尔达设备蓝牙广播协议及连接协议，包含：Mio Band手环，JC-*跳绳，mioPOD心率带，HW805心率带</description>
 	<url>https://gitee.com/sure-doc/suredoc-device-protocol</url>
 
 	<properties>
-		<revision>2.4.2</revision>
+		<revision>2.5.0-SNAPSHOT</revision>
 		<commons-codec.version>1.17.0</commons-codec.version>
 		<commons-lang3.version>3.14.0</commons-lang3.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>

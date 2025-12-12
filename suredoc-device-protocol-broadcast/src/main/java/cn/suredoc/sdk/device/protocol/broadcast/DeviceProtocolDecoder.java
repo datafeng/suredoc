@@ -9,8 +9,10 @@ import org.apache.commons.codec.binary.Hex;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.suredoc.sdk.device.protocol.broadcast.dto.HrRecordDto;
 import cn.suredoc.sdk.device.protocol.broadcast.dto.RopeRecordDto;
+import cn.suredoc.sdk.device.protocol.broadcast.dto.YanHeBandRecordDto;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.UnpooledByteBufAllocator;
 
@@ -369,6 +371,7 @@ class DeviceProtocolDecoder {
 			release(cmdByteBuf);
 		}
 	}
+
 	/**
 	 * HW805心率带广播数据解析
 	 */
@@ -412,13 +415,74 @@ class DeviceProtocolDecoder {
 					result.setSteps(steps);
 					// 节奏
 					short cadence = cmdByteBuf.readUnsignedByte();
-					result.setCadence((int)cadence);
+					result.setCadence((int) cadence);
 					// 电量
 					short battery = cmdByteBuf.readUnsignedByte();
-					result.setBattery((int)battery);
+					result.setBattery((int) battery);
 					// 心率
 					short hr = cmdByteBuf.readUnsignedByte();
 					result.setHr(hr);
+					return result;
+				}
+			}
+			return null;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		} finally {
+			release(cmdByteBuf);
+		}
+	}
+
+	/**
+	 * 研和手表广播数据解析
+	 */
+	public static YanHeBandRecordDto decodeYanHeRecord(String data) {
+		if (StringUtils.isEmpty(data)) {
+			return null;
+		}
+		if (data.length() < 6) {
+			return null;
+		}
+		ByteBuf cmdByteBuf = null;
+		try {
+			cmdByteBuf = getDefaultByteBuf();
+			cmdByteBuf.writeBytes(toByteArray(data));
+			while (cmdByteBuf.readableBytes() > 0) {
+				short dataLength = cmdByteBuf.readUnsignedByte();
+				if (cmdByteBuf.readableBytes() < dataLength) {
+					// 数据异常
+					return null;
+				}
+				short dataType = cmdByteBuf.readUnsignedByte();
+				if (dataType != 0xff) {
+					cmdByteBuf.skipBytes(dataLength - 1);
+					continue;
+				}
+				// 厂商数据
+				YanHeBandRecordDto result = new YanHeBandRecordDto();
+				if (dataLength == 0x14) {
+					/**
+					 * 14FFD10859303036594D32333135303033333700010809594D3030333337 <br>
+					 * 
+					 * 14 长度 <br>
+					 * FF 数据类型：厂商数据 <br>
+					 * D108 2字节 厂商ID（小端） <br>
+					 * 59303036594D32333135303033333700 16字节 设备UUID：Y006YM231500337 <br>
+					 * 01 1字节 通讯能力： <br>
+					 */
+					// 厂商ID
+					int companyId = cmdByteBuf.readUnsignedShortLE();
+					if (companyId != 0x08d1) {
+						return null;
+					}
+					byte[] uuidBytes = new byte[16];
+					cmdByteBuf.readBytes(uuidBytes);
+//					result.setMac(data);
+					int i = ArrayUtil.lastIndexOf(uuidBytes, (byte) 0);
+					if (i >= 0) {
+						uuidBytes = ArrayUtil.sub(uuidBytes, 0, i);
+					}
+					result.setUuid(new String(uuidBytes));
 					return result;
 				}
 			}

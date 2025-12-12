@@ -28,8 +28,10 @@ import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AckType;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.AppLayerData.AppLayerKeyValueData;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.SimpleCmd;
 import cn.suredoc.sdk.device.protocol.cmd.HW805BandCmd.TransportLayerData;
+import cn.suredoc.sdk.device.protocol.cmd.MioBandCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd;
 import cn.suredoc.sdk.device.protocol.cmd.MioPODCmd.BlobData;
+import cn.suredoc.sdk.device.protocol.cmd.RopeCmd;
 import cn.suredoc.sdk.device.protocol.constants.CommonUUID;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent;
 import cn.suredoc.sdk.device.protocol.di.event.DeviceConnectionStateEvent.ConnectionState;
@@ -40,12 +42,16 @@ import cn.suredoc.sdk.device.protocol.di.model.mqtt.DeviceNotificationEvent;
 import cn.suredoc.sdk.device.protocol.di.model.mqtt.GatewayMqttMessage;
 import cn.suredoc.sdk.device.protocol.di.mqtt.BaseMqttTest;
 import cn.suredoc.sdk.device.protocol.di.mqtt.handler.HW805Handler;
+import cn.suredoc.sdk.device.protocol.di.mqtt.handler.MioBandHandler;
 import cn.suredoc.sdk.device.protocol.di.mqtt.handler.MiopodHandler;
+import cn.suredoc.sdk.device.protocol.di.mqtt.handler.RopeHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class MqttTest extends BaseMqttTest {
 	MiopodHandler miopodHandler = new MiopodHandler();
+	MioBandHandler mioBandHandler = new MioBandHandler();
+	RopeHandler ropeHandler = new RopeHandler();
 	HW805Handler hw805Handler = new HW805Handler();
 
 	/**
@@ -128,6 +134,100 @@ public class MqttTest extends BaseMqttTest {
 //		for (BlobData cmd : shakeSetting) {
 //			this.writeHex(gatewayMac, miopodMac, MioPODCmd.POST_WRITE_HANDLE, cmd.toHex());
 //		}
+	}
+
+	/**
+	 * <b>发起绑定手环指令</b><br>
+	 * JDK11+<br>
+	 * 启动参数示例：
+	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E31178 -DmiobandMac=C32905020621</code>
+	 */
+	@Test
+	public void bindMioBand() throws Exception {
+		if (StringUtils.isAnyEmpty(gatewayMac, miobandMac)) {
+			throw new IllegalArgumentException("gatewayMac and miobandMac is required.");
+		}
+		// 连接，异步
+		boolean connected = mioBandHandler.connectMioBand(gatewayMac, miobandMac);
+		if (!connected) {
+			return;
+		}
+		// 休眠一会，等待连接完成
+		Thread.sleep(3000);
+
+		// 订阅通知 响应数据handle=51
+		boolean success = false;
+		// 异步
+		success = mioBandHandler.openNotify(gatewayMac, miobandMac, MioBandCmd.MAIN_SERVICE_UUID,
+				MioBandCmd.NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
+
+		Thread.sleep(3000);
+
+		int seq = 0;
+		// 查询绑定状态
+		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData getBindingStatusRequest = MioBandCmd
+				.buildGetBindingStatusRequest(seq++);
+		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, getBindingStatusRequest, 23);
+
+		Thread.sleep(10000);
+
+		// 下发绑定请求
+		String account = "ca3bd5e3c7a048c188474e56edc3e97f";
+		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData bindRequest = MioBandCmd
+				.buildBindRequest(seq++, account, "");
+		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, bindRequest, 23);
+
+//		System.out.println("手环上按一下确认按键~");
+		//
+		Thread.sleep(10000);
+
+	}
+
+	/**
+	 * <b>发起绑定手环指令</b><br>
+	 * JDK11+<br>
+	 * 启动参数示例：
+	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E31178 -DmiobandMac=C32905020621</code>
+	 */
+	@Test
+	public void unbindMioBand() throws Exception {
+		if (StringUtils.isAnyEmpty(gatewayMac, miobandMac)) {
+			throw new IllegalArgumentException("gatewayMac and miobandMac is required.");
+		}
+		// 连接，异步
+		boolean connected = mioBandHandler.connectMioBand(gatewayMac, miobandMac);
+		if (!connected) {
+			return;
+		}
+		// 休眠一会，等待连接完成
+		Thread.sleep(3000);
+
+		// 订阅通知 响应数据handle=51
+		boolean success = false;
+		// 异步
+		success = mioBandHandler.openNotify(gatewayMac, miobandMac, MioBandCmd.MAIN_SERVICE_UUID,
+				MioBandCmd.NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
+
+		Thread.sleep(3000);
+
+		int seq = 0;
+		// 查询绑定状态
+		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData getBindingStatusRequest = MioBandCmd
+				.buildGetBindingStatusRequest(seq++);
+		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, getBindingStatusRequest, 23);
+
+		Thread.sleep(10000);
+
+		// 下发解除绑定请求
+		String account = "ca3bd5e3c7a048c188474e56edc3e97f";
+		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData bindRequest = MioBandCmd
+				.buildUnBindRequest(seq++, account);
+		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, bindRequest, 23);
+
+		Thread.sleep(10000);
+
 	}
 
 	/**
@@ -399,11 +499,14 @@ public class MqttTest extends BaseMqttTest {
 					if (StringUtils.equals(notificationState.getDataType(), "notification")) {
 						try {
 							// mioPOD PUSH或响应的数据
-//							if (handle == MioPODCmd.PUSH_NOTIFY_HANDLE || handle == MioPODCmd.GET_NOTIFY_HANDLE) {
-//								miopodHandler.handleMioPodPushOrGetNotifyData(gatewayMac, mac, value);
-//							} else if (handle == MioPODCmd.POST_NOTIFY_HANDLE) {
-//								miopodHandler.handleMioPodPostNotifyData(gatewayMac, mac, value);
-//							}
+							if (handle == MioPODCmd.PUSH_NOTIFY_HANDLE || handle == MioPODCmd.GET_NOTIFY_HANDLE
+									|| StringUtils.equalsIgnoreCase(MioPODCmd.GET_NOTIFY_UUID, characteristic)
+									|| StringUtils.equalsIgnoreCase(MioPODCmd.PUSH_NOTIFY_UUID, characteristic)) {
+								miopodHandler.handleMioPodPushOrGetNotifyData(gatewayMac, mac, value);
+							} else if (handle == MioPODCmd.POST_NOTIFY_HANDLE
+									|| StringUtils.equalsIgnoreCase(MioPODCmd.POST_NOTIFY_UUID, characteristic)) {
+								miopodHandler.handleMioPodPostNotifyData(gatewayMac, mac, value);
+							}
 							if (StringUtils.equalsIgnoreCase(characteristic,
 									HW805BandCmd.MAIN_NOTIFY_CHARACTERISTIC_UUID)
 									|| StringUtils.equalsIgnoreCase(characteristic,
@@ -422,6 +525,28 @@ public class MqttTest extends BaseMqttTest {
 											HW805BandCmd.HEART_RATE_NOTIFY_CHARACTERISTIC_UUID_SHORT)) {
 								// 实时心率数据
 								hw805Handler.handleRealtimeHeartRate(gatewayMac, mac, value);
+							} else if (StringUtils.equalsIgnoreCase(RopeCmd.ROPE_INDICATION_CHARACTERISTIC_UUID,
+									characteristic)) {
+								// 跳绳数据
+								ropeHandler.handleRopeNotifyData(gatewayMac, mac, value);
+							} else if (StringUtils.equalsIgnoreCase(MioBandCmd.NOTIFY_CHARACTERISTIC_UUID,
+									characteristic)) {
+								// 手环数据
+								mioBandHandler.handleMioBandNotifyData(gatewayMac, mac, value);
+							}
+						} catch (Exception e) {
+							log.warn(JsonUtils.toJson(e));
+						}
+					} else if (StringUtils.equals(notificationState.getDataType(), "indication")) {
+						try {
+							// 手环OTA指令回应
+							if (handle == MioBandCmd.OTA_INDICATION_HANDLE || StringUtils
+									.equalsIgnoreCase(MioBandCmd.OTA_INDICATION_CHARACTERISTIC_UUID, characteristic)) {
+								// TODO OTA
+							} else if (RopeCmd.INDICATION_HANDLE_LIST.contains(handle) || StringUtils
+									.equalsIgnoreCase(RopeCmd.ROPE_INDICATION_CHARACTERISTIC_UUID, characteristic)) {
+								// 跳绳数据
+								ropeHandler.handleRopeNotifyData(gatewayMac, mac, value);
 							}
 						} catch (Exception e) {
 							log.warn(JsonUtils.toJson(e));

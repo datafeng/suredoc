@@ -17,6 +17,8 @@ import org.apache.commons.lang3.time.DateFormatUtils;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.InvalidProtocolBufferException;
 
+import cn.hutool.core.date.CalendarUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.ByteBufUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.CrcUtils;
@@ -44,6 +46,7 @@ import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.SportDescriptio
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.SportDetail_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.Time_t;
 import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.UnbindReq_t;
+import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.UserInfo_t;
 import cn.suredoc.sdk.device.protocol.protobuf.utils.ProtobufUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
@@ -1143,6 +1146,59 @@ public class MioBandCmd {
 				.setAccount(account);
 		byte[] payload = builder.build().toByteArray();
 		return TransportLayerData.request(seq, new CmdData(0, 7, payload).toByteArray());
+	}
+
+	/**
+	 * 获取用户信息指令
+	 * 
+	 * @param seq 序列号
+	 * @return 获取用户信息指令
+	 */
+	public static TransportLayerData buildGetUserInfoRequest(int seq) {
+		return TransportLayerData.request(seq, new CmdData(2, 7).toByteArray());
+	}
+
+	/**
+	 * 设置用户信息指令
+	 * 
+	 * @param seq      序列号
+	 * @param nickname 昵称
+	 * @param sex      性别，1：男，0：女
+	 * @param birthday 生日
+	 * @param height   身高，单位：厘米
+	 * @param weight   体重，单位：KG
+	 * 
+	 * @return 设置用户信息指令
+	 */
+	public static TransportLayerData buildSetUserInfoRequest(int seq, String nickname, Integer sex, Date birthday,
+			Integer height, Integer weight) {
+		cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.UserInfo_t.Builder builder = UserInfo_t.newBuilder();
+		if (!StringUtils.isEmpty(nickname)) {
+			builder.setNickName(nickname);
+		}
+		if (sex != null) {
+			builder.setGender(sex);
+		}
+		if (birthday != null) {
+			builder.setAge(DateUtil.ageOfNow(birthday));
+			Calendar calendar = CalendarUtil.calendar(birthday);
+			int year = calendar.get(Calendar.YEAR);
+			int month = calendar.get(Calendar.MONTH) + 1;
+			int day = calendar.get(Calendar.DAY_OF_MONTH);
+			StringBuilder birthdayBuilder = new StringBuilder();
+			birthdayBuilder.append(StringUtils.leftPad(Integer.toHexString(year), 4, "0"));
+			birthdayBuilder.append(StringUtils.leftPad(Integer.toHexString(month), 2, "0"));
+			birthdayBuilder.append(StringUtils.leftPad(Integer.toHexString(day), 2, "0"));
+			builder.setBirthday(Integer.parseInt(birthdayBuilder.toString(), 16));
+		}
+		if (height != null) {
+			builder.setHeight(height);
+		}
+		if (weight != null) {
+			builder.setWeight(weight);
+		}
+		byte[] payload = builder.build().toByteArray();
+		return TransportLayerData.request(seq, new CmdData(2, 8, payload).toByteArray());
 	}
 
 	/**

@@ -1,14 +1,19 @@
 package cn.suredoc.sdk.device.protocol.cmd;
 
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.junit.jupiter.api.Test;
 
 import com.google.protobuf.InvalidProtocolBufferException;
 
+import cn.hutool.core.date.CalendarUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.suredoc.sdk.device.protocol.base.utils.HexUtils;
 import cn.suredoc.sdk.device.protocol.base.utils.JsonUtils;
@@ -21,6 +26,17 @@ import cn.suredoc.sdk.device.protocol.protobuf.mioband.MioBandPB.GetFileListRsp_
 import cn.suredoc.sdk.device.protocol.protobuf.utils.ProtobufUtils;
 
 public class MioBandCmdTest {
+
+	@Test
+	public void buildSetUserInfo() throws ParseException {
+		Date birthday = DateUtils.parseDate("1990-01-20", "yyyy-MM-dd");
+		Calendar calendar = CalendarUtil.calendar(birthday);
+		int year = calendar.get(Calendar.YEAR);
+		int month = calendar.get(Calendar.MONTH) + 1;
+		int day = calendar.get(Calendar.DAY_OF_MONTH);
+		System.out.println("year:" + year + ",month:" + month + ",day:" + day);
+
+	}
 
 	@Test
 	public void buildMtuRequest() {

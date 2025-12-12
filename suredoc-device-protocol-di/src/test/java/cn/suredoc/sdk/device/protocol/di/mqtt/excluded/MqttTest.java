@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.eclipse.paho.mqttv5.client.IMqttToken;
 import org.eclipse.paho.mqttv5.client.MqttCallback;
 import org.eclipse.paho.mqttv5.client.MqttDisconnectResponse;
@@ -185,7 +186,7 @@ public class MqttTest extends BaseMqttTest {
 	}
 
 	/**
-	 * <b>发起绑定手环指令</b><br>
+	 * <b>发起解除绑定手环指令</b><br>
 	 * JDK11+<br>
 	 * 启动参数示例：
 	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E31178 -DmiobandMac=C32905020621</code>
@@ -225,6 +226,44 @@ public class MqttTest extends BaseMqttTest {
 		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData bindRequest = MioBandCmd
 				.buildUnBindRequest(seq++, account);
 		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, bindRequest, 23);
+
+		Thread.sleep(10000);
+
+	}
+
+	/**
+	 * <b>下发用户信息到手环</b><br>
+	 * JDK11+<br>
+	 * 启动参数示例：
+	 * <code>-DcaTruststoreFilePath=truststore.jks -Dp12CertPath=app.p12 -DtruststorePassword=123456 -DcertPassword=123456 -DmqttBrokerUrl=ssl://mqtt.dev.cn:8883 -DmqttUserName=app -DmqttPassword=123456 -DgatewayMac=CC1BE0E31178 -DmiobandMac=C32905020621</code>
+	 */
+	@Test
+	public void setMioBandUserName() throws Exception {
+		if (StringUtils.isAnyEmpty(gatewayMac, miobandMac)) {
+			throw new IllegalArgumentException("gatewayMac and miobandMac is required.");
+		}
+		// 连接，异步
+		boolean connected = mioBandHandler.connectMioBand(gatewayMac, miobandMac);
+		if (!connected) {
+			return;
+		}
+		// 休眠一会，等待连接完成
+		Thread.sleep(10000);
+
+		// 订阅通知 响应数据handle=51
+		boolean success = false;
+		// 异步
+		success = mioBandHandler.openNotify(gatewayMac, miobandMac, MioBandCmd.MAIN_SERVICE_UUID,
+				MioBandCmd.NOTIFY_CHARACTERISTIC_UUID);
+		assertTrue(success);
+
+		Thread.sleep(5000);
+
+		int seq = 0;
+		cn.suredoc.sdk.device.protocol.cmd.MioBandCmd.TransportLayerData setUserInfoRequest = MioBandCmd
+				.buildSetUserInfoRequest(seq++, "Grit", 1, DateUtils.parseDate("1990-01-20", "yyyy-MM-dd"), 170, 50);
+		// 下发用户信息
+		mioBandHandler.writeToMioBand(gatewayMac, miobandMac, setUserInfoRequest, 23);
 
 		Thread.sleep(10000);
 
